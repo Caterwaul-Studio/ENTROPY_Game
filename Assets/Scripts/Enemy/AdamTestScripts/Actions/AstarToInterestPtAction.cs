@@ -10,12 +10,17 @@ public partial class AstarToInterestPtAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> InterestPt;
     [SerializeReference] public BlackboardVariable<bool> NewInterestPt;
+    [SerializeReference] public BlackboardVariable<bool> GeistAtInterstPt;
 
     protected override Status OnStart()
     {
+        if (GeistAtInterstPt.Value == true)
+            return Status.Success;
+
         GeistDirectorBrain brain = GameObject.GetComponentInParent<GeistDirectorBrain>();
         if(brain == null || InterestPt.Value == null)
         {
+            Debug.LogError("Geist brain null");
             return Status.Failure;
         }
         if (brain.PathTarget == InterestPt.Value && brain.Path.Count > 0)

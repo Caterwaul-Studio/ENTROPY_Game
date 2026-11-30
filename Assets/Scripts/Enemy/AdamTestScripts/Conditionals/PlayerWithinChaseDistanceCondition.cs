@@ -12,12 +12,4 @@ public partial class PlayerWithinChaseDistanceCondition : Condition
     {
         return PlayerWithinChaseDistance != null && PlayerWithinChaseDistance.Value;
     }
-
-    public override void OnStart()
-    {
-    }
-
-    public override void OnEnd()
-    {
-    }
 }

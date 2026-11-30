@@ -22,10 +22,14 @@ public partial class PlayerLocationHintAction : Action
         if (hint == null) return Status.Failure;
 
         InterestPt.Value = hint.transform;
-        if (NewInterestPt != null) NewInterestPt.Value = true;
-
-        Debug.Log($"[AOE] f{Time.frameCount} Player hint -> {hint.name} Interest Pt -> {InterestPt.Value.name}", brain);
-        return Status.Success;
+        if (NewInterestPt != null)
+        {
+            Debug.Log($"[AOE] f{Time.frameCount} Player hint -> {hint.name} Interest Pt -> {InterestPt.Value.name}", brain);
+            NewInterestPt.Value = true;
+            brain.HintTimer = 0f;
+            return Status.Success;
+        }
+        return Status.Failure;
     }
 }
 

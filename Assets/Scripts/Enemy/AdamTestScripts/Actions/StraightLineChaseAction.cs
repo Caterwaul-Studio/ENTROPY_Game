@@ -9,7 +9,8 @@ using Unity.Properties;
 public partial class StraightLineChaseAction : Action
 {
     [SerializeReference] public BlackboardVariable<bool> PlayerInLOS;
-    
+    [SerializeReference] public BlackboardVariable<bool> GeistInPoweredZone;
+
     private GeistDirectorBrain brain;
     protected override Status OnStart()
     {
@@ -32,6 +33,10 @@ public partial class StraightLineChaseAction : Action
         {
             return Status.Failure;
         }
+        // is the Geist standing in any powered zone, including the new one
+        GeistInPoweredZone.Value = brain.IsPositionInPoweredZone(brain.transform.position);
+        if (GeistInPoweredZone)
+            return Status.Failure;
 
         return brain.GrabRangeFlagged ? Status.Success : Status.Running;
     }

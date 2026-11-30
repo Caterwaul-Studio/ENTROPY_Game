@@ -5,6 +5,7 @@ using System.Linq;
 using Unity.AppUI.Core;
 using Unity.Behavior;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 
 public class GeistDirectorBrain : MonoBehaviour
@@ -45,13 +46,15 @@ public class GeistDirectorBrain : MonoBehaviour
         geistHeardSoundOfInterest,
         newElectricalZoneActivated,
         geistInPoweredZone,
-        newInterestPt;
+        newInterestPt,
+        geistAtInterestPt;
     [Header("NewActiveElectricalZone")]
     BlackboardVariable<Transform> newActiveElectricalZone;
 
     [Header("Waypoints")]
     [SerializeField] private Transform wayPointGroup;
     [SerializeField] private Waypoint startingWaypoint;
+    BlackboardVariable<Transform> interestPt;
 
     [Header("Phasing")]
     [SerializeField] private List<Waypoint> phasingWaypoints = new List<Waypoint>();
@@ -60,6 +63,9 @@ public class GeistDirectorBrain : MonoBehaviour
     [SerializeField] private float moveSpeed = 3f;
     [SerializeField] private float rotationSpeed = 2.5f;
     [SerializeField] private float arriveThreshold = 0.5f; //Distance at which a waypoint counts as reached (original used 0.5)
+
+    [Header("Idle")]
+    BlackboardVariable<float> idleDuration;
 
     //ported from EnemyStateMachine
     [Header("Detection Settings")]
@@ -99,6 +105,7 @@ public class GeistDirectorBrain : MonoBehaviour
     [SerializeField] private float killHoldDuration = 3f;   // old GrabAndWait hold time
     private Vector3 throwLocation;
 
+
     //Shared state (read/written by the behvaior graph nodes)
     public Waypoint CurrentWaypoint { get; set; }
     public Queue<Waypoint> Path { get; set; } = new Queue<Waypoint>();
@@ -136,12 +143,11 @@ public class GeistDirectorBrain : MonoBehaviour
         geist.GetVariable("NewElectricalZoneActivated", out newElectricalZoneActivated);
         geist.GetVariable("GeistInPoweredZone", out geistInPoweredZone);
         geist.GetVariable("NewInterestPt", out newInterestPt);
+        geist.GetVariable("GeistAtInterestPt", out geistAtInterestPt);
         geist.GetVariable("NewActiveElectricalZone", out newActiveElectricalZone);
         geist.GetVariable("LastKnownPlayerPos", out lastKnownPlayerPos);
-        if (newActiveElectricalZone == null)
-            Debug.LogWarning("[GeistBrain] No Transform variable named 'NewElectricalZone' on the blackboard", this);
-
-       
+        geist.GetVariable("IdleDuration", out idleDuration);
+        geist.GetVariable("InterestPt", out interestPt);
     }
     private void OnDestroy()
     {
@@ -153,11 +159,13 @@ public class GeistDirectorBrain : MonoBehaviour
     {
         if (playerInAOE == null || playerInLOS == null || geistBlinded == null) return;
 
+        if (HintTimer < playerLocationHintDelay && !geistAtInterestPt)
+        {
+            HintTimer += Time.deltaTime;
+        }
+
         bool inAoe = PlayerInAOE();
         if (playerInAOE.Value != inAoe) playerInAOE.Value = inAoe;
-
-        // backgroung hint timer: scale this in editor. Or by difficulty
-        HintTimer += Time.deltaTime;
 
         bool inLOS = PlayerInLOS(out bool blinded);
         if (playerInLOS.Value != inLOS) playerInLOS.Value = inLOS;
@@ -345,7 +353,6 @@ public class GeistDirectorBrain : MonoBehaviour
     public Waypoint TryConsumePlayerLocationHint()
     {
         if (!PlayerLocationHintReady || playerObj == null) return null;
-
         Waypoint hint = FindClosestWaypoint(playerObj.transform.position);
         if (hint != null) HintTimer = 0f;
         return hint;
@@ -410,6 +417,7 @@ public class GeistDirectorBrain : MonoBehaviour
     /// </summary>
     public bool StepToPoint(Vector3 point)
     {
+        if (IsPositionInPoweredZone(point)) return false;
         transform.position = Vector3.MoveTowards(transform.position, point, moveSpeed * Time.deltaTime);
 
         Vector3 dir = point - transform.position;
@@ -582,7 +590,7 @@ public class GeistDirectorBrain : MonoBehaviour
             ? Vector3.Reflect(incoming.normalized, geistNormal)
             : geistNormal;
 
-        player.transform.position += geistNormal * 0.3f; // small offset to prevent overlap
+        player.transform.position += geistNormal * 0.4f; // small offset to prevent overlap
 
         player.RB.linearVelocity = Vector3.zero;
         player.RB.angularVelocity = Vector3.zero;
@@ -775,6 +783,8 @@ public class GeistDirectorBrain : MonoBehaviour
             ZoneHintPosition = zone.position;
         }
 
+        interestPt.Value = FindClosestWaypoint(ZoneHintPosition).transform;
+
         Debug.Log($"[GeistBrain] Zone hint saved: {zone.name} at {ZoneHintPosition}", this);
     }
 
@@ -944,7 +954,9 @@ public class GeistDirectorBrain : MonoBehaviour
     {
         Waypoint closest = null;
         float closestDistSqr = float.MaxValue;
-        foreach (Waypoint wp in allWaypoints)
+        //guards against going to points inside electrical zones
+        List<Waypoint> options = allWaypoints.Where(wp => wp != CurrentWaypoint && IsWaypointActive(wp)).ToList();
+        foreach (Waypoint wp in options)
         {
             if (wp == null) continue;
             float distSqr = (position - wp.transform.position).sqrMagnitude;
@@ -952,6 +964,7 @@ public class GeistDirectorBrain : MonoBehaviour
             {
                 closestDistSqr = distSqr;
                 closest = wp;
+                Debug.Log(closest);
             }
         }
         return closest;

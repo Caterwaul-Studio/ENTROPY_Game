@@ -10,6 +10,7 @@ public partial class InterestPtToClosestPhasePtAction : Action
 {
     [SerializeReference] public BlackboardVariable<Transform> InterestPt;
     [SerializeReference] public BlackboardVariable<bool> GeistInPoweredZone;
+    [SerializeReference] public BlackboardVariable<bool> GeistAtInterestPt;
 
     protected override Status OnStart()
     {
@@ -24,10 +25,9 @@ public partial class InterestPtToClosestPhasePtAction : Action
             Debug.LogWarning("SetInterestPtToClosestPhase: no phasing waypoints registered");
             return Status.Failure;
         }
-
+        GeistAtInterestPt.Value = false;
         InterestPt.Value = phase.transform;
         brain.SetDirectPath(phase);       // straight there, ignores A*
-        GeistInPoweredZone.Value = false; // consumed: the escape is committed
         return Status.Success;
     }
 }

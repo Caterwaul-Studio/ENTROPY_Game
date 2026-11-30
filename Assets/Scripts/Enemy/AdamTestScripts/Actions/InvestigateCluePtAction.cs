@@ -9,6 +9,7 @@ using Unity.Properties;
 public partial class InvestigateCluePtAction : Action
 {
     [SerializeReference] public BlackboardVariable<Transform> CluePt;
+    [SerializeReference] public BlackboardVariable<bool> GeistInPoweredZone;
     private GeistDirectorBrain brain;
     private Vector3 point;
     private bool followingWaypoints;

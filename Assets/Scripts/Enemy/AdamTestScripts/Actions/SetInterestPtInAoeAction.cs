@@ -10,6 +10,7 @@ public partial class SetInterestPtInAoeAction : Action
 {
     [SerializeReference] public BlackboardVariable<Transform> InterestPt;
     [SerializeReference] public BlackboardVariable<bool> NewInterestPt;
+    [SerializeReference] public BlackboardVariable<bool> GeistAtInterestPt;
 
     protected override Status OnStart()
     {
@@ -26,20 +27,22 @@ public partial class SetInterestPtInAoeAction : Action
             //Debug.Log($"[AOE] f{Time.frameCount} Set KEEP existing point {InterestPt.Value.name}");
             return Status.Success;
         }
-
-        Waypoint pick = brain.GetRandomWaypointInAOE();
-        if (pick == null)
+        if (InterestPt.Value == null || GeistAtInterestPt.Value)
         {
-            Debug.LogWarning("SetInterestPtInAOE: no reachable waypoint inside the AOE");
-            return Status.Failure;
+            Waypoint pick = brain.GetRandomWaypointInAOE();
+            if (pick == null)
+            {
+                Debug.LogWarning("SetInterestPtInAOE: no reachable waypoint inside the AOE");
+                return Status.Failure;
+            }
+
+            Debug.Log("Random InterestPt In AOE: " + pick.name);
+            InterestPt.Value = pick.transform;
+            NewInterestPt.Value = true; // opens the Pass If in front of Calc A*
+                                        //Debug.Log($"[AOE] f{Time.frameCount} Set PICKED {pick.name}, flag={NewInterestPt.Value}");
+            return Status.Success;
         }
-
-
-        //Debug.Log("Random InterestPt In AOE: " + pick.name);
-        InterestPt.Value = pick.transform;
-        NewInterestPt.Value = true; // opens the Pass If in front of Calc A*
-        //Debug.Log($"[AOE] f{Time.frameCount} Set PICKED {pick.name}, flag={NewInterestPt.Value}");
-        return Status.Success;
+        return Status.Failure;
     }
 }
 
