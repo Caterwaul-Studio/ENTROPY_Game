@@ -84,6 +84,7 @@ public class PowerManager : MonoBehaviour
                 if (fuseboxScript.storedFuses > 0)
                 {
                     fuseboxScript.storedFuses--;
+                    GeistTelemetry.PlayerAction(ActionType.PowerZone);
                     SetZonePower(zone, PowerObject.PowerStates.Powered);
                 }
                 break;

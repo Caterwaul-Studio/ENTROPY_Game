@@ -28,6 +28,7 @@ public class PlayerAudio : MonoBehaviour
 
     public void PlaySoftBounce(Vector3 position)
     {
+        GeistTelemetry.PlayerAction(ActionType.Bounce, true);
         PlayBounceSoundAtPosition(softBounce, position, 0.3f);
     }
 
@@ -64,7 +65,7 @@ public class PlayerAudio : MonoBehaviour
     public void PlayKickOffWall(Vector3 position)
     {
         if (kickOffWall == null) return;
-        
+        GeistTelemetry.PlayerAction(ActionType.KickWall, true);
         PlayBounceSoundAtPosition(kickOffWall, position, 0.5f);
     }
 

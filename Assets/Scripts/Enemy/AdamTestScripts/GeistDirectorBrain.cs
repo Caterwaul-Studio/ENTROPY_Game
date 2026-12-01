@@ -173,6 +173,8 @@ public class GeistDirectorBrain : MonoBehaviour
         geist.GetVariable("UsingSensing", out usingSensing);
         geist.GetVariable("SoundOfInterest", out soundOfInterest);
         geist.GetVariable("ClueIdleDuration", out clueIdleDuration);
+        //hook for testing
+        GeistTelemetry.RegisterGeist(transform);
     }
     private void OnDestroy()
     {
@@ -200,6 +202,7 @@ public class GeistDirectorBrain : MonoBehaviour
         }
 
         bool inLOS = PlayerInLOS(out bool blinded);
+        GeistTelemetry.LOS(inLOS);
         if (playerInLOS.Value != inLOS) playerInLOS.Value = inLOS;
         if (geistBlinded.Value != blinded) geistBlinded.Value = blinded;
 
@@ -386,7 +389,7 @@ public class GeistDirectorBrain : MonoBehaviour
     {
         if (!PlayerLocationHintReady || playerObj == null) return null;
         Waypoint hint = FindClosestWaypoint(playerObj.transform.position);
-        if (hint != null) HintTimer = 0f;
+        if (hint != null) { HintTimer = 0f; GeistTelemetry.Cause(CauseType.LocationHint); }
         return hint;
     }
 
@@ -611,6 +614,8 @@ public class GeistDirectorBrain : MonoBehaviour
 
         player.IsBeingGrabbed = true;
         IsGrabbingPlayer = true;
+
+        GeistTelemetry.Outcome(OutcomeType.Grabbed);
     }
 
     // Ported from EnemyStateMachine.UnlockPlayerInputs. The throw and kill actions will call this.
@@ -784,6 +789,7 @@ public class GeistDirectorBrain : MonoBehaviour
         {
             player.transform.SetParent(persistantManager.PlayerParent.transform, true);
             player.IsDead = true;
+            GeistTelemetry.Outcome(OutcomeType.Killed);
         }
         IsGrabbingPlayer = false;
     }
@@ -906,6 +912,7 @@ public class GeistDirectorBrain : MonoBehaviour
             }
         }
         //Debug.Log($"[GeistBrain] {waypointZones.Count}/{allWaypoints.Count} waypoints are inside electrical zones", this);
+        GeistTelemetry.Cause(CauseType.ZoneHint);
     }
 
     public static bool ContainsPoint(Collider c, Vector3 point)

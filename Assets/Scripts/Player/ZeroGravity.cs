@@ -250,6 +250,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     private Vector3 kinematicVelocity;
     public float throwDecay = 3.0f; // How fast you slow down in space
     public bool IsBeingThrown => kinematicVelocity.magnitude > 0.1f;
+    public bool IsThrown { get; private set; }
 
 
 
@@ -1733,6 +1734,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     private IEnumerator ThrownRoutine(Vector3 impulse)
     {
+        IsThrown = true;
         // rb may already be kinematic from the grab lock ÅEensure it's off for physics
         rb.isKinematic = false;
         boundingSphere.enabled = true;
@@ -1752,6 +1754,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+        IsThrown = false;
     }
 
     #endregion

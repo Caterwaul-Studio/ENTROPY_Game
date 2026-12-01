@@ -22,6 +22,7 @@ public partial class SaveLocationOfSoundOfInterestAction : Action
         if (SoundOfInterest != null && SoundOfInterest.Value == true && !GeistInPoweredZone.Value)
         {
             Debug.Log("Sound of interest being set as clue pt");
+            GeistTelemetry.Cause(CauseType.Sound);
             CluePt.Value = brain.SoundMarker;
             return Status.Success;
         }

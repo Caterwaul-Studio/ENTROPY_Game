@@ -21,6 +21,7 @@ public partial class SavePlayerLastKnownPositionAction : Action
         {
             CluePt.Value = LastKnownPlayerPos.Value;
             Debug.Log("Geist going to last known player Pos");
+            GeistTelemetry.Cause(CauseType.LastKnownPos);
             return Status.Success;
         }
 

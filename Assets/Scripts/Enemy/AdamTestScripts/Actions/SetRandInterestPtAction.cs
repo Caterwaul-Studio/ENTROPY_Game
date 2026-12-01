@@ -28,6 +28,7 @@ public partial class SetRandInterestPtAction : Action
                 return Status.Failure;
             }
             Debug.Log($"New waypoint found {pick.name}");
+            GeistTelemetry.Cause(CauseType.RandomRoam);
             InterestPt.Value = pick.transform;
         }
         NewInterestPt.Value = true;
