@@ -153,6 +153,7 @@ public class UniversalDevTools : EditorWindow
                 }
                 // where we store logic for all player controller tools
                 //calling methods that create and display the tools
+                SetHealth(playerScript, healthProp);
                 GodMode(playerScript, godModeProp);
                 FreeMoveNoClip(playerScript, freeMoveNoClipProp);  
                 NoClipMoveSpeedSlider(playerScript, noClipMoveSpeedProp);
@@ -189,6 +190,23 @@ public class UniversalDevTools : EditorWindow
         }
     }
 
+    private void SetHealth(UnityEngine.Component playerScript, PropertyInfo healthProp)
+    {
+        if (healthProp == null)
+        {
+            EditorGUILayout.HelpBox("PlayerHealth property not found! Make sure it exists in ZeroGravity.cs", MessageType.Error);
+            return;
+        }
+
+        int currentHealth = (int)healthProp.GetValue(playerScript);
+
+        EditorGUI.BeginChangeCheck();
+        int newHealth = EditorGUILayout.IntSlider("->Set Health", currentHealth, 0, 4);
+        if (EditorGUI.EndChangeCheck())
+        {
+            healthProp.SetValue(playerScript, newHealth);
+        }
+    }
     private void GodMode(UnityEngine.Component playerScript, PropertyInfo godModeProp)
     {
         //if the god mode property reference we store is not empty

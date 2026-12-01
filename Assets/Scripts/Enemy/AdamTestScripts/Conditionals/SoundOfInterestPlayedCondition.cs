@@ -10,10 +10,11 @@ public partial class SoundOfInterestPlayedCondition : Condition
     public override bool IsTrue()
     {
         GeistDirectorBrain brain = GameObject.GetComponent<GeistDirectorBrain>();
+        if (brain == null || SoundOfInterest == null) return false;
 
-        SoundOfInterest.Value = brain.CheckForSoundOfInterest();
-
-        return SoundOfInterest.Value;
+        (bool heard, AudioSource clue) = brain.CheckForSoundOfInterest(brain.GetPotentialSoundsOfInterest());
+        SoundOfInterest.Value = heard;
+        return heard;
     }
 
 }

@@ -267,6 +267,8 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     //this property allows showTutorialMessages to be assigned outside of the script. Needed for the tutorial mission
 
     #region devToolsProperties
+    public bool PLayerHealthSet { get; set; } = false;
+
     public bool GodMode { get; set; } = false;
 
     private bool playerFreeMoveNoClip = false;
@@ -477,10 +479,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     private void Awake()
     {
-        //set the player health
-        playerHealth = 3;
-        //make sure there are no stims in teh plaeyr inventory
-        numStims = 0;
+        //health and stims set by events
         rb.useGravity = false;
         //hard code isKinematic is false to ensure the No-Clip logic works and doesn't force the player into kinematic when they shouldn't be
         rb.isKinematic = false;
@@ -795,7 +794,6 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         // directly set the position based on the moveDirection we calculated
         transform.position += moveDirection.normalized * NoClipMoveSpeed * Time.fixedDeltaTime;
     }
-
     #endregion
 
     #region Zero-Gravity Methods
@@ -1330,7 +1328,6 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     #region Collision Detection and Health Handling
 
-
     private void DetectBarrierAndBounce()
     {
         float detectionRadius = boundingSphere.radius + .01f; // Slightly larger for early detection
@@ -1852,5 +1849,4 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         GlobalSaveManager.SaveTextToFile(path, fileName, json);
     }
     #endregion
-
 }

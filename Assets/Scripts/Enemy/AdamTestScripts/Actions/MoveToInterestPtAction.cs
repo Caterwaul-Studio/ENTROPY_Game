@@ -15,6 +15,8 @@ public partial class MoveToInterestPtAction : Action
     [SerializeReference] public BlackboardVariable<bool> PlayerInAOE;
     [SerializeReference] public BlackboardVariable<bool> NewPlayerInAOE;
     [SerializeReference] public BlackboardVariable<bool> PlayerInLOS;
+    [SerializeReference] public BlackboardVariable<bool> UseSensing;
+    [SerializeReference] public BlackboardVariable<bool> SoundOfInterest;
     [SerializeReference] public BlackboardVariable<bool> GeistAtInterestPt;
     [SerializeReference] public BlackboardVariable<bool> GeistInPoweredZone;
 
@@ -36,9 +38,10 @@ public partial class MoveToInterestPtAction : Action
     protected override Status OnUpdate()
     {
         //player detected in AOE for first time, bail out of this path
-        if (PlayerInAOE != null && PlayerInAOE.Value && NewPlayerInAOE.Value == false && !GeistInPoweredZone.Value)
+        if ((PlayerInAOE != null && PlayerInAOE.Value && NewPlayerInAOE.Value == false && !GeistInPoweredZone.Value) ||
+            (UseSensing != null && UseSensing.Value && SoundOfInterest != null && SoundOfInterest.Value))
         {
-            Debug.Log("AOE triggered");
+            Debug.Log("GeistInterupted");
             NewPlayerInAOE.Value = true;
             Debug.Log($"Geist Bailing current path &  AOETriggered {NewPlayerInAOE.Value}");
             //clear the path

@@ -325,6 +325,9 @@ MonoBehaviour:
   moveSpeed: 3
   rotationSpeed: 2.5
   arriveThreshold: 0.5
+  defaultClueIdleDuration: 3
+  maxClueIdleDuration: 3
+  useSensingValue: 1
   closeSightDistance: 2
   detectionMask:
     serializedVersion: 2
@@ -332,8 +335,11 @@ MonoBehaviour:
   detectionRadius: 9
   defaultDetectionRadius: 10
   chaseDetectionRadius: 15
-  playerLocationHintDelay: 10
+  playerLocationHintDelay: 60
   HintTimer: 0
+  playerAudio: {fileID: 0}
+  playerAudioSource: {fileID: 0}
+  potentialSoundsOfInterest: []
   investigateRadius: 3
   investigateWaypointCount: 2
   minChaseSpeed: 1

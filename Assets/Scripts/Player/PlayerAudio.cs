@@ -9,6 +9,7 @@ public class PlayerAudio : MonoBehaviour
 
     [Header("Audio Parent (for organizing instances)")]
     public Transform audioContainer;
+    public Transform allAudioContainer;
 
     [Header("Wall Bounce SFX")]
     public AudioClip softBounce;
