@@ -9,18 +9,22 @@ using Unity.Properties;
 public partial class SaveLocationOfSoundOfInterestAction : Action
 {
     [SerializeReference] public BlackboardVariable<Transform> CluePt;
+    [SerializeReference] public BlackboardVariable<bool> SoundOfInterest;
+    [SerializeReference] public BlackboardVariable<bool> GeistInPoweredZone;
+    GeistDirectorBrain brain;
+
     protected override Status OnStart()
     {
-        return Status.Running;
-    }
+        brain = GameObject.GetComponent<GeistDirectorBrain>();
+        if (brain == null) return Status.Failure;
 
-    protected override Status OnUpdate()
-    {
-        return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
+        if (SoundOfInterest != null && SoundOfInterest.Value == true && !GeistInPoweredZone)
+        {
+            Debug.Log("Sound of interest being set as clue pt");
+            CluePt.Value = brain.playerAudioSource.transform;
+            return Status.Success;
+        }    
+        return Status.Failure;
     }
 }
 

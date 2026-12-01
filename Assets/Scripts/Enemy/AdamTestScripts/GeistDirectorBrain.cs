@@ -47,7 +47,8 @@ public class GeistDirectorBrain : MonoBehaviour
         newElectricalZoneActivated,
         geistInPoweredZone,
         newInterestPt,
-        geistAtInterestPt;
+        geistAtInterestPt, 
+        soundOfInterest;
     [Header("NewActiveElectricalZone")]
     BlackboardVariable<Transform> newActiveElectricalZone;
 
@@ -70,6 +71,7 @@ public class GeistDirectorBrain : MonoBehaviour
     //ported from EnemyStateMachine
     [Header("Detection Settings")]
     BlackboardVariable<Transform> lastKnownPlayerPos;
+    BlackboardVariable<Transform> cluePt;
     [SerializeField] private float closeSightDistance = 2f; // point blank, the Geist can't "lose" the player
     public LayerMask detectionMask;
     public float detectionRadius;
@@ -78,6 +80,10 @@ public class GeistDirectorBrain : MonoBehaviour
     public float playerLocationHintDelay = 5f;
     public float HintTimer;
     public bool PlayerLocationHintReady => HintTimer >= playerLocationHintDelay;
+
+    [Header("Sound of Interest")]
+    [SerializeField] private PlayerAudio playerAudio;
+    [SerializeField] public AudioSource playerAudioSource;
 
     [Header("Investigate")]
     [SerializeField] private float investigateRadius = 6f;
@@ -124,6 +130,13 @@ public class GeistDirectorBrain : MonoBehaviour
         if (wayPointGroup != null)
             InitializeNavigation(wayPointGroup.GetComponentsInChildren<Waypoint>(), startingWaypoint, false);
         lastKnownMarker = new GameObject("LastKnownPLayerMarker").transform;
+
+        persistantManager = FindFirstObjectByType<PersistantManager>();
+        if(persistantManager != null)
+        {
+            playerAudio = persistantManager.GetComponentInChildren<PlayerAudio>();
+            playerAudioSource = playerAudio.playerAudioSource;
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -148,6 +161,8 @@ public class GeistDirectorBrain : MonoBehaviour
         geist.GetVariable("LastKnownPlayerPos", out lastKnownPlayerPos);
         geist.GetVariable("IdleDuration", out idleDuration);
         geist.GetVariable("InterestPt", out interestPt);
+        geist.GetVariable("CluePt", out cluePt);
+        geist.GetVariable("SoundOfInterest", out soundOfInterest);
     }
     private void OnDestroy()
     {
@@ -357,6 +372,34 @@ public class GeistDirectorBrain : MonoBehaviour
         if (hint != null) HintTimer = 0f;
         return hint;
     }
+
+    #endregion
+
+    #region Sound of Interest
+    public bool CheckForSoundOfInterest()
+    {
+        // if an audio source from the player is playing: stims, grab, what ever else become contained under it in the future
+        if (playerAudioSource.isPlaying)
+        {
+            //do a distance check to scale volume benchmarks
+            Vector3 difference = playerAudioSource.transform.position - geist.transform.position;
+            //scaled by detection radius
+            float distance = difference.magnitude / detectionRadius;
+            //benchmarks that determine if the Geist can hear the sound at the distance it detects it from
+            //put into ranges as they don't need to equal, just fall in the same range. if a sound isn't loud enough, it won't be heard
+            if(distance > 0.75f && playerAudioSource.volume > 0.75f ||
+                distance > 0.5f && distance < 0.75f && playerAudioSource.volume > 0.5f && playerAudioSource.volume < 0.75f ||
+                distance > 0.25f && distance < 0.5f && playerAudioSource.volume > 0.25f && playerAudioSource.volume < 0.5f ||
+                distance > 0f && distance < 0.25f && playerAudioSource.volume > 0f && playerAudioSource.volume < 0.25f)
+            {
+                return true;
+            }
+
+        }
+        return false;
+    }
+
+   
 
     #endregion
 
