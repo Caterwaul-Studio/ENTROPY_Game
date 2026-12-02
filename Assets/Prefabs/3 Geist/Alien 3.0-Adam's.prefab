@@ -278,7 +278,6 @@ MonoBehaviour:
   m_Graph: {fileID: 7604982333152128989, guid: c3d81b251b283794d8760b31e542f450, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 741558288388980935
-  - rid: 2853451509186953291
   m_OriginalGraph: {fileID: 7604982333152128989, guid: c3d81b251b283794d8760b31e542f450, type: 2}
   m_IsInitialised: 0
   m_IsStarted: 0
@@ -293,14 +292,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 887167724497493879}
-    - rid: 2853451509186953291
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 12120702732375879362
-          m_Value1: 3750897035322636874
-        Name: UsingSensing
-        m_Value: 1
 --- !u!114 &5981580356134212302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -313,6 +304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c2bb4624806aca4fbe691d739dda945, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  useSensing: 0
   showDetectionRadius: 1
   showLOSCone: 1
   showRetreatRadius: 1
@@ -331,8 +323,9 @@ MonoBehaviour:
   wayPointGroup: {fileID: 0}
   startingWaypoint: {fileID: 0}
   phasingWaypoints: []
-  moveSpeed: 3
-  rotationSpeed: 2.5
+  moveSpeed: 3.5
+  investigateMoveSpeed: 2
+  rotationSpeed: 4
   arriveThreshold: 0.5
   defaultClueIdleDuration: 3
   maxClueIdleDuration: 3
@@ -340,11 +333,12 @@ MonoBehaviour:
   detectionMask:
     serializedVersion: 2
     m_Bits: 20673
-  detectionRadius: 9
+  detectionRadius: 20
   defaultDetectionRadius: 10
   chaseDetectionRadius: 15
   playerLocationHintDelay: 60
   HintTimer: 0
+  useSensingFallback: 1
   playerAudio: {fileID: 0}
   playerAudioSource: {fileID: 0}
   potentialSoundsOfInterest: []
@@ -352,7 +346,7 @@ MonoBehaviour:
   investigateRadius: 3
   investigateWaypointCount: 2
   minChaseSpeed: 1
-  maxChaseSpeed: 2
+  maxChaseSpeed: 3
   maxChaseDistance: 30
   forceLookDuration: 0.5
   wallLayer:
@@ -1004,7 +998,7 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3089497962189527156}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -2108844104368935612, guid: 720f457489e44c440b5082c1b507453e, type: 2}
   m_audioClip: {fileID: 0}

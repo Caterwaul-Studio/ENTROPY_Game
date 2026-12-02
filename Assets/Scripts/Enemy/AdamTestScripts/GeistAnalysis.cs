@@ -76,7 +76,7 @@ public class GeistAnalysis : MonoBehaviour
             catch { bad++; continue; }
             if (s == null || s.summary == null) { bad++; continue; }
             if (s.summary.encounters < minEnc) { skippedFew++; continue; }
-            (s.condition == (int)GeistCondition.Director ? dir : scr).Add(s);
+            (s.condition == (int)GeistCondition.Sensing ? dir : scr).Add(s);
         }
 
         var sb = new StringBuilder();

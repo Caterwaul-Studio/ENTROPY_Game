@@ -10,6 +10,8 @@ using UnityEngine.UIElements;
 
 public class GeistDirectorBrain : MonoBehaviour
 {
+    [SerializeField] private bool useSensing = true;
+
     [Header("Gizmos")]
     [SerializeField] private bool showDetectionRadius;
     [SerializeField] private bool showLOSCone;
@@ -61,7 +63,8 @@ public class GeistDirectorBrain : MonoBehaviour
     [SerializeField] private List<Waypoint> phasingWaypoints = new List<Waypoint>();
 
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] public float moveSpeed = 4.5f;
+    [SerializeField] public float investigateMoveSpeed = 2f;
     [SerializeField] private float rotationSpeed = 2.5f;
     [SerializeField] private float arriveThreshold = 0.5f; //Distance at which a waypoint counts as reached (original used 0.5)
 
@@ -84,6 +87,9 @@ public class GeistDirectorBrain : MonoBehaviour
     public float playerLocationHintDelay = 5f;
     public float HintTimer;
     public bool PlayerLocationHintReady => HintTimer >= playerLocationHintDelay;
+    public bool SensingReady => usingSensing != null;
+    public bool UsingSensingActive => usingSensing != null && usingSensing.Value;
+    [SerializeField] private bool useSensingFallback = true;
 
     [Header("Sound of Interest")]
     [SerializeField] private PlayerAudio playerAudio;
@@ -173,7 +179,16 @@ public class GeistDirectorBrain : MonoBehaviour
         geist.GetVariable("UsingSensing", out usingSensing);
         geist.GetVariable("SoundOfInterest", out soundOfInterest);
         geist.GetVariable("ClueIdleDuration", out clueIdleDuration);
-        //hook for testing
+        
+        usingSensing.Value = useSensing;
+        if (usingSensing == null)
+            Debug.LogError("[Brain] Blackboard variable 'UsingSensing' not found. Check the exact name in the graph.");
+        else
+        {
+            bool sensing = GeistTelemetry.I != null ? GeistTelemetry.I.UsesSensing : useSensingFallback;
+            usingSensing.Value = sensing;
+            Debug.Log($"[Brain] UsingSensing set to {sensing}");
+        }
         GeistTelemetry.RegisterGeist(transform);
     }
     private void OnDestroy()
@@ -198,7 +213,11 @@ public class GeistDirectorBrain : MonoBehaviour
         if (usingSensing.Value)
         {
             bool soundInterest = CheckForSoundOfInterest(GetPotentialSoundsOfInterest()).Item1;
-            if (soundOfInterest.Value != soundInterest) soundOfInterest.Value = soundInterest;
+            if (soundOfInterest.Value != soundInterest)
+            {
+                soundOfInterest.Value = soundInterest;
+                if (soundInterest) GeistTelemetry.Cause(CauseType.Sound);
+            }
         }
 
         bool inLOS = PlayerInLOS(out bool blinded);
@@ -883,9 +902,8 @@ public class GeistDirectorBrain : MonoBehaviour
         {
             ZoneHintPosition = zone.position;
         }
-
         interestPt.Value = FindClosestWaypoint(ZoneHintPosition).transform;
-
+        GeistTelemetry.Cause(CauseType.ZoneHint);
         Debug.Log($"[GeistBrain] Zone hint saved: {zone.name} at {ZoneHintPosition}", this);
     }
 
@@ -912,7 +930,6 @@ public class GeistDirectorBrain : MonoBehaviour
             }
         }
         //Debug.Log($"[GeistBrain] {waypointZones.Count}/{allWaypoints.Count} waypoints are inside electrical zones", this);
-        GeistTelemetry.Cause(CauseType.ZoneHint);
     }
 
     public static bool ContainsPoint(Collider c, Vector3 point)
@@ -1025,7 +1042,7 @@ public class GeistDirectorBrain : MonoBehaviour
     /// Moves one frame along the path. Returns true once path is finished
     /// </summary>
     /// <returns></returns>
-    public bool Step()
+    public bool Step(float moveSpeed)
     {
         if (Path.Count == 0) return true;
         

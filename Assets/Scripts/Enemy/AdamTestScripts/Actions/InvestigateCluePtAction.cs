@@ -30,7 +30,7 @@ public partial class InvestigateCluePtAction : Action
     {
         if (followingWaypoints)
         {
-            if (brain.Step()) followingWaypoints = false; // waypoints done, head to the point
+            if (brain.Step(brain.investigateMoveSpeed)) followingWaypoints = false; // waypoints done, head to the point
             return Status.Running;
         }
 

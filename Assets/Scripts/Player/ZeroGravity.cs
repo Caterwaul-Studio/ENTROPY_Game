@@ -261,6 +261,8 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     [Header("== Temporary Variables for HotFixes ==")]
     bool openedLevel2 = false;
+
+    public float LastThrownTime { get; private set; } = -999f;
     #endregion 
 
     #region Properties
@@ -1729,6 +1731,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     public void GetThrown(Vector3 direction, float force)
     {
+        LastThrownTime = Time.time;
         StartCoroutine(ThrownRoutine(direction.normalized * force));
     }
 

@@ -50,7 +50,7 @@ public partial class MoveToInterestPtAction : Action
         }
 
         //Debug.Log("Geist moving on current path");
-        bool done = brain.Step();
+        bool done = brain.Step(brain.moveSpeed);
         if (done)
         {
             Debug.Log($"Move DONE. Before set: {GeistAtInterestPt.Value}");

@@ -128,6 +128,7 @@ public class WristMonitor : MonoBehaviour
     {
         //player = GameObject.FindWithTag("Player").GetComponent<ZeroGravity>();
         //mainObjectives.Add(new Objective("Empty", "<color=orange>Current Objective: </color>\nEMPTY", "<size=8><color=orange>Sub Objective: </color>\n\tReconnect ALAN</size>", false));
+        mainObjectives.Add(new Objective("Fusebox Test", @"    -collect fuses\n    -restore power to halls\n    -reach Research Lab", "", false));
         mainObjectives.Add(new Objective("Empty", @"Connect alan:\ to Dorm Room screen", "", false));
         mainObjectives.Add(new Objective("Medbay", @"    go to Medical Bay\n    -reconnect alan:\", "", false));
         mainObjectives.Add(new Objective("Medbay Stim", @"    -refill E-stims\n    -administer E-stim", "", false));

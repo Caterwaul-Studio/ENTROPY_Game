@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-public enum GeistCondition { Director = 0, Scripted = 1 }
+public enum GeistCondition { Sensing = 0, NonSensing = 1 }
 public enum CauseType { Unknown = 0, Sound = 1, ZoneHint = 2, LastKnownPos = 3, LocationHint = 4, RandomRoam = 5, Scripted = 6 }
 public enum ActionType { Bounce = 1, Stim = 2, GrabItem = 3, ThrowItem = 4, KickWall = 5, PowerZone = 6, BarGrab = 7, Propel = 8 }
 public enum OutcomeType { None = 0, Grabbed = 1, Killed = 2 }
@@ -20,6 +20,7 @@ public class TelemetryEvent
 public class Encounter
 {
     public int id; public float arrivalT;
+    public float preWindowActual;
     public float postWindowActual;
     public int cause;                       // CauseType
     public int attributable;                // 0/1: a player action preceded the cause within attributionWindow
@@ -31,6 +32,7 @@ public class Encounter
     public float stillLatencySec = -1f;     // arrival -> first still sample, -1 if never
     public float distAtArrival, postMinDist, postEndDist, distChange;
     public int outcome;                     // OutcomeType;
+    public float firstGrabAfterSec = -1f;
 }
 
 [Serializable] public class CauseCount { public int cause; public int count; public int attributable; }
@@ -56,6 +58,9 @@ public class Session
     public Summary summary = new Summary();
     public List<Encounter> encounters = new List<Encounter>();
     public List<TelemetryEvent> events = new List<TelemetryEvent>();
+    public int usingSensingAtStart = -1;   // -1 = never read, 0 = off, 1 = on
+    public int sensingChanges;             // times the value flipped mid-session
+    public int configMismatch;             // 1 if sensing doesn't match the condition
 }
 
 public class GeistTelemetry : MonoBehaviour
@@ -64,7 +69,10 @@ public class GeistTelemetry : MonoBehaviour
 
     [Header("Study")]
     [SerializeField] private string participantId = "P00";
-    [SerializeField] private GeistCondition condition = GeistCondition.Director;
+    [SerializeField] private GeistCondition condition = GeistCondition.Sensing;
+    public bool UsesSensing => condition == GeistCondition.Sensing;   // Director = sensing on, Scripted = off
+    private GeistDirectorBrain brain;
+    private bool sensingKnown, lastSensing;
 
     [Header("Windows (seconds)")]
     [SerializeField] private float sampleInterval = 0.25f;
@@ -74,6 +82,9 @@ public class GeistTelemetry : MonoBehaviour
     [SerializeField] private float causeStaleAfter = 60f;    // older causes are ignored -> Unknown
     [SerializeField] private float encounterCooldown = 20f;  // min gap between encounters
     [SerializeField] private float stillSpeed = 0.2f;
+    [SerializeField] private float reacquireGap = 5f;   // LOS must be absent this long before the next arrival counts
+    private float prevEncounterEndT = -999f;
+    private float lastSeenT = -999f;
 
     private struct Sample { public float t, speed, dist; }
     private struct Act { public float t; public ActionType kind; public bool noise; }
@@ -85,7 +96,7 @@ public class GeistTelemetry : MonoBehaviour
     private readonly List<Act> acts = new List<Act>();
     private readonly List<float> noiseTimes = new List<float>();   // never pruned, tiny
     private CauseRec lastCause;
-    private bool hasCause, wasInLOS, hasLastPos;
+    private bool hasCause, hasLastPos;
     private float nextSample, lastSampleT, lastEncounterT = -999f, nextGeistSearch;
     private Vector3 lastPlayerPos;
     private Transform geist, player;
@@ -114,18 +125,18 @@ public class GeistTelemetry : MonoBehaviour
 
     void Update()
     {
-        sessionTime = Time.time;   // add this line
+        sessionTime = Time.time;
         if (player == null)
         {
             var zg = FindFirstObjectByType<ZeroGravity>();
             if (zg != null) { player = zg.transform; zgPlayer = zg; }
         }
-        if (geist == null && Time.time >= nextGeistSearch)
+        if (brain == null && Time.time >= nextGeistSearch)
         {
             nextGeistSearch = Time.time + 1f;
-            var brain = FindFirstObjectByType<GeistDirectorBrain>();
-            if (brain != null) geist = brain.transform;
+            brain = FindFirstObjectByType<GeistDirectorBrain>();
         }
+        if (brain != null) geist = brain.transform;
         if (player == null || geist == null) return;
 
         if (Time.time >= nextSample)
@@ -139,6 +150,27 @@ public class GeistTelemetry : MonoBehaviour
 
             samples.RemoveAll(s => s.t < Time.time - (preWindow + postWindow + 5f));
             acts.RemoveAll(a => a.t < Time.time - 180f);
+
+            if (brain != null && brain.SensingReady)
+            {
+                bool now = brain.UsingSensingActive;
+                if (!sensingKnown)
+                {
+                    sensingKnown = true; lastSensing = now;
+                    session.usingSensingAtStart = now ? 1 : 0;
+                    bool expected = condition == GeistCondition.Sensing;   // assumption: Director = sensing on
+                    session.configMismatch = (now != expected) ? 1 : 0;
+                    if (session.configMismatch == 1)
+                        Debug.LogWarning($"[Telemetry] CONFIG MISMATCH: condition={condition} but UsingSensing={now}");
+                    else
+                        Debug.Log($"[Telemetry] condition={condition}, UsingSensing={now} (consistent)");
+                }
+                else if (now != lastSensing)
+                {
+                    lastSensing = now; session.sensingChanges++;
+                    Log(4, now ? 1 : 0);   // channel 4 = sensing flip
+                }
+            }
         }
 
         if (pending != null && Time.time >= pendingFinalizeT) FinalizePending();
@@ -152,7 +184,12 @@ public class GeistTelemetry : MonoBehaviour
     public static void Outcome(OutcomeType o)
     {
         if (I == null) return;
-        if (I.pending != null) I.pending.outcome = (int)o;
+        if (I.pending != null)
+        {
+            if ((int)o > I.pending.outcome) I.pending.outcome = (int)o;
+            if (o == OutcomeType.Grabbed && I.pending.firstGrabAfterSec < 0f)
+                I.pending.firstGrabAfterSec = Time.time - I.pending.arrivalT;
+        }
         I.Log(3, (int)o);
     }
     #endregion
@@ -180,7 +217,7 @@ public class GeistTelemetry : MonoBehaviour
 
     private void RecordAction(ActionType kind, bool noise)
     {
-        bool involuntary = zgPlayer != null && (zgPlayer.IsBeingGrabbed || zgPlayer.IsThrown);
+        bool involuntary = zgPlayer != null && (zgPlayer.IsBeingGrabbed || Time.time - zgPlayer.LastThrownTime < 6f);
         if (!involuntary)
         {
             acts.Add(new Act { t = Time.time, kind = kind, noise = noise });
@@ -191,9 +228,12 @@ public class GeistTelemetry : MonoBehaviour
 
     private void RecordLOS(bool seen)
     {
-        if (seen && !wasInLOS && Time.time - lastEncounterT >= encounterCooldown)
+        if (!seen) return;
+        bool newArrival = Time.time - lastSeenT >= reacquireGap;
+        lastSeenT = Time.time;
+        if (newArrival && Time.time - lastEncounterT >= encounterCooldown)
         {
-            if (pending != null) FinalizePending();   // close the previous one early
+            if (pending != null) FinalizePending();
             BeginEncounter();
         }
     }
@@ -215,6 +255,7 @@ public class GeistTelemetry : MonoBehaviour
                 e.attributable = 1; e.precedingAction = (int)acts[i].kind; e.actionToCauseLagSec = lag;
                 break;
             }
+            hasCause = false;   // each cause explains one arrival at most
         }
         else e.cause = (int)CauseType.Unknown;
 
@@ -231,14 +272,22 @@ public class GeistTelemetry : MonoBehaviour
         float win = Mathf.Min(postWindow, sessionTime - a);
         e.postWindowActual = win;
 
+        float freeWin = e.firstGrabAfterSec > 0f ? Mathf.Min(win, e.firstGrabAfterSec) : win;
+        e.postWindowActual = freeWin;
+
+        // pre-window must not reach back into the previous encounter's response
+        float preStart = Mathf.Max(a - preWindow, prevEncounterEndT);
+        float preLen = Mathf.Max(a - preStart, 0f);
+        e.preWindowActual = preLen;
+
         float preSum = 0, postSum = 0, postMin = float.MaxValue, postEnd = -1f;
         int preN = 0, postN = 0, preStill = 0, postStill = 0; float firstStill = -1f;
 
         foreach (var s in samples)
         {
-            if (s.t >= a - preWindow && s.t < a)
+            if (s.t >= preStart && s.t < a)
             { preSum += s.speed; preN++; if (s.speed < stillSpeed) preStill++; }
-            else if (s.t >= a && s.t <= a + postWindow)
+            else if (s.t >= a && s.t <= a + freeWin)
             {
                 postSum += s.speed; postN++; postMin = Mathf.Min(postMin, s.dist); postEnd = s.dist;
                 if (s.speed < stillSpeed) { postStill++; if (firstStill < 0f) firstStill = s.t - a; }
@@ -258,12 +307,14 @@ public class GeistTelemetry : MonoBehaviour
         int preNoise = 0, postNoise = 0;
         foreach (float t in noiseTimes)
         {
-            if (t >= a - preWindow && t < a) preNoise++;
-            else if (t >= a && t <= a + postWindow) postNoise++;
+            if (t >= preStart && t < a) preNoise++;
+            else if (t >= a && t <= a + freeWin) postNoise++;
         }
-        e.preNoiseRate = preNoise * 60f / preWindow;
-        e.postNoiseRate = postNoise * 60f / Mathf.Max(win, 1f);
+        e.preNoiseRate = preLen >= 5f ? preNoise * 60f / preLen : 0f; // no baseline under 5s
+        e.postNoiseRate = postNoise * 60f / Mathf.Max(freeWin, 1f);
         e.deltaNoiseRate = e.postNoiseRate - e.preNoiseRate;
+
+        prevEncounterEndT = a + freeWin;   // the next encounter's baseline starts here
 
         session.encounters.Add(e);
         Save();

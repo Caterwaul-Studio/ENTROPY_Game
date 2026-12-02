@@ -10,6 +10,6 @@ public partial class UsingSensingCondition : Condition
 
     public override bool IsTrue()
     {
-        return UsingSense.Value;
+        return UsingSense != null && UsingSense.Value;
     }
 }
