@@ -13,7 +13,7 @@ public class GameplayBeatAudio : MonoBehaviour
     public AudioSource alienSource;
     public AudioSource alienSource2;
     public AudioSource grateSource;
-    public AudioSource sequenceSource;
+    //public AudioSource sequenceSource;
 
     [Header("SFX Clips")]
     //public AudioClip bodyFoundStinger;
@@ -29,7 +29,7 @@ public class GameplayBeatAudio : MonoBehaviour
     public AudioClip alien2;
     public AudioClip alien3;
     public AudioClip alienBuzz;
-    public AudioClip geistExplosion;
+    //public AudioClip geistExplosion;
 
     //[Header("Audio Mixer Groups")]
     //public AudioMixerGroup environmentalGroup;
