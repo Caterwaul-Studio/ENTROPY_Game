@@ -71,7 +71,7 @@ public class GeistDirectorBrain : MonoBehaviour
     [Header("Idle")]
     BlackboardVariable<float> idleDuration;
     BlackboardVariable<float> clueIdleDuration;
-    [SerializeField] private float defaultClueIdleDuration = 3f;
+    [SerializeField] private float defaultClueIdleDuration = 2f;
     [SerializeField] private float maxClueIdleDuration = 3f;
 
 
