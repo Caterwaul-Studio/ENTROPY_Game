@@ -67,6 +67,7 @@ public class PlayerUIManager : MonoBehaviour
     private UnityEngine.UI.Image progressBar;
 
     public UnityEngine.UI.Image throwChargeBar;
+    public UnityEngine.UI.Image pushChargeBar;
 
     //sprite assets
     //grabber
@@ -278,6 +279,7 @@ public class PlayerUIManager : MonoBehaviour
         stimDispensers = stimDispenserContainer.GetComponentsInChildren<StimDispenser>();
         progressBar.enabled = false;
         throwChargeBar.enabled = false;
+        pushChargeBar.enabled = false;
     }
 
     // Update is called once per frame

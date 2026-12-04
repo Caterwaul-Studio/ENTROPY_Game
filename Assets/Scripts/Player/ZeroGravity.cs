@@ -25,6 +25,14 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     [SerializeField]
     public Camera cam;
 
+
+
+    public bool isChargingPush = false;
+    public float pushChargeStartTime;
+    public float maxPushChargeTime = 1f;
+    public float minPushForce = 0.01f;
+    public float maxPushForce = 1f;
+
     //look sensitivity
     [SerializeField]
     private float sensitivityX = 8.0f;
@@ -659,6 +667,12 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             canPushOff = false;
             canGrab = false;
         }
+
+        if (isChargingPush)
+        {
+            uiManager.pushChargeBar.fillAmount = (Time.time - pushChargeStartTime) / maxPushChargeTime;
+        }
+
     }
     #endregion
 
@@ -1906,11 +1920,29 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             }
         }
         
-        if (context.performed && potentialWall != null && uiManager.CanPushOffNow)
+        /*if (context.performed && potentialWall != null && uiManager.CanPushOffNow)
         {
             //Debug.Log("space pressed");
             PropelOffWall();
         }
+        */
+
+        //this method copied from PickupScript
+        if (context.started && potentialWall != null && uiManager.CanPushOffNow)
+        {
+            isChargingPush = true;
+            pushChargeStartTime = Time.time;
+            uiManager.pushChargeBar.enabled = true;
+        } else if (context.canceled)
+        {
+            isChargingPush = false;
+            uiManager.pushChargeBar.enabled = false;
+            float heldTime = Mathf.Clamp(Time.time - pushChargeStartTime, 0f, maxPushChargeTime);
+            float chargeRatio = heldTime / maxPushChargeTime;
+            propelOffWallThrust = Mathf.Lerp(minPushForce, maxPushForce, chargeRatio);
+            PropelOffWall();
+        }
+
     }
     public void OnRoll(InputAction.CallbackContext context)
     {
