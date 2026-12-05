@@ -1854,11 +1854,6 @@ MonoBehaviour:
   rb: {fileID: 1408877014302736871}
   boundingSphere: {fileID: 3461489924209017322}
   cam: {fileID: 2519919635387003401}
-  isChargingPush: 0
-  pushChargeStartTime: 0
-  maxPushChargeTime: 1
-  minPushForce: 0.01
-  maxPushForce: 100
   sensitivityX: 4
   sensitivityY: 2
   respawnLoc: {fileID: 1543187311967053511}
@@ -1890,7 +1885,7 @@ MonoBehaviour:
   grabRange: 1.3
   minGrabRange: 0.3
   grabPadding: 100
-  propelThrust: 1.5
+  propelThrust: 0.5
   propelOffWallThrust: 60
   pushSpeed: 1
   dangerSpeed: 4
@@ -1930,6 +1925,11 @@ MonoBehaviour:
   canRoll: 0
   hasPropelled: 0
   hasRolled: 0
+  isChargingPush: 0
+  pushChargeStartTime: 0
+  maxPushChargeTime: 1
+  minPushForce: 0.01
+  maxPushForce: 100
   playerInputs: 0
   useManualPullIn: 0
   onlyRollOnGrab: 0
@@ -2002,6 +2002,7 @@ MonoBehaviour:
   cameraFade: {fileID: 5014560932569296050}
   grabUIText: {fileID: 3988153304745465221}
   billboardPrefab: {fileID: 6611770611460363364, guid: 220b2b321a232e54482fd6f3efed05eb, type: 3}
+  pushBillboardObject: {fileID: 0}
   interactBillboardObjectInScene: 0
   iconScale: 0.0025
   characterPivot: {fileID: 273146030665545291}

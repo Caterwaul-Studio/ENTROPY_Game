@@ -657,7 +657,7 @@ public partial class @PlayerController: IInputActionCollection2, IDisposable
                 {
                     ""name"": ""positive"",
                     ""id"": ""30de1c02-64f3-406a-abff-7665bb2c2993"",
-                    ""path"": ""<Keyboard>/v"",
+                    ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
