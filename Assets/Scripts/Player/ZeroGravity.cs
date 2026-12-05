@@ -27,12 +27,6 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
 
 
-    public bool isChargingPush = false;
-    public float pushChargeStartTime;
-    public float maxPushChargeTime = 1f;
-    public float minPushForce = 0.01f;
-    public float maxPushForce = 1f;
-
     //look sensitivity
     [SerializeField]
     private float sensitivityX = 8.0f;
@@ -117,6 +111,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     private bool propelling = false;
     [SerializeField]
     private float barLocalTravelSpeed = 0.45f;
+
 
     [Header("Audio")]
     public BarAudioHandler barAudioHandler;
@@ -242,6 +237,17 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     public bool canRoll = false;
     public bool hasPropelled = false;
     public bool hasRolled = false;
+
+    [SerializeField]
+    private bool isChargingPush = false;
+    [SerializeField]
+    private float pushChargeStartTime;
+    [SerializeField]
+    private float maxPushChargeTime = 1f;
+    [SerializeField]
+    private float minPushForce = 0.01f;
+    [SerializeField]
+    private float maxPushForce = 1f;
 
     // Track if the movement keys were released
     private bool movementKeysReleased;
@@ -1414,7 +1420,12 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     /// </summary>
     private void PropelOffWall()
     {
-        if (rb.linearVelocity.magnitude <= pushSpeed && canPushOff && !uiManager.BarInRaycast && !uiManager.BarInPeripheral)
+        if (isGrabbing)
+        {
+            ReleaseBar();
+        }
+
+        if (rb.linearVelocity.magnitude <= pushSpeed && canPushOff && !uiManager.BarInRaycast /*&& !uiManager.BarInPeripheral*/)
         {
             //create a vector for the new velocity
             Vector3 propelDirection = Vector3.zero;
