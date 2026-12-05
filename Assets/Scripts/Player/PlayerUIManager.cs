@@ -44,6 +44,8 @@ public class PlayerUIManager : MonoBehaviour
     private GameObject billboardPrefab;
     private GameObject billboardObject;
 
+    public GameObject pushBillboardObject;
+
     public bool interactBillboardObjectInScene;
 
     [SerializeField]
@@ -65,6 +67,9 @@ public class PlayerUIManager : MonoBehaviour
     private UnityEngine.UI.Image healthIndicator;
     [SerializeField]
     private UnityEngine.UI.Image progressBar;
+
+    public UnityEngine.UI.Image throwChargeBar;
+    public UnityEngine.UI.Image pushChargeBar;
 
     //sprite assets
     //grabber
@@ -245,6 +250,7 @@ public class PlayerUIManager : MonoBehaviour
     {
         // create the billboardPrefab. Not hardcoded.
         billboardObject = GameObject.Instantiate(billboardPrefab);
+        pushBillboardObject = GameObject.Instantiate(billboardPrefab);
         billboardObject.transform.SetParent(transform, false);
         billboardObject.SetActive(false);
 
@@ -275,6 +281,8 @@ public class PlayerUIManager : MonoBehaviour
         if(stimDispenserContainer != null)
         stimDispensers = stimDispenserContainer.GetComponentsInChildren<StimDispenser>();
         progressBar.enabled = false;
+        throwChargeBar.enabled = false;
+        pushChargeBar.enabled = false;
     }
 
     // Update is called once per frame
@@ -288,13 +296,20 @@ public class PlayerUIManager : MonoBehaviour
             billboardObject.SetActive(false);
         }
 
+        if(pushBillboardObject == null)
+        {
+            pushBillboardObject = GameObject.Instantiate(billboardPrefab);
+            pushBillboardObject.transform.SetParent(transform, false);
+            pushBillboardObject.SetActive(false);
+        }
+
         //if the player is in free move noclip mode, hide all the UI elements, we don't need them and it just gets in the way
         if (player.PlayerFreeMoveNoClip)
         {
             crosshair.enabled = false;
             HideGrabber();
             HideInteractables();
-            HideBillboardUI();
+            HideBillboardUI(billboardObject);
             return;
         }
         else if(!player.PlayerFreeMoveNoClip)
@@ -499,6 +514,7 @@ public class PlayerUIManager : MonoBehaviour
                     {
                         Debug.Log("IInteractable in raycast");
                         ShowBillboardUI(
+                            billboardObject,
                             hitInteractable.PromptIcon,
                             hitInteractable.PromptColor,
                             hitInteractable.BillboardParent,
@@ -552,7 +568,7 @@ public class PlayerUIManager : MonoBehaviour
 
         // Had to add a ton of else statements here to reset the UI. I wanted to get this into the RayCastHandlePushOffWall function, but couldn't find a workaround in time.
         // This works, just doesn't feel the most organized.
-        if (wallHit != null && !barInPeripheral && !barInRaycast && player.CanPushOff && !player.IsGrabbing && terminalManager.currentTerminal == null)
+        if (/*wallHit != null */ /*&& !barInPeripheral*/ /*&&*/ !barInRaycast && player.CanPushOff/* && !player.IsGrabbing*/ && terminalManager.currentTerminal == null)
         {
             // Center raycast for visual consistancy. Shotgun handles functionality, this single ray is purely aesthetic.
             Ray centerRay = player.cam.ScreenPointToRay(new Vector2(Screen.width / 2f, Screen.height / 2f));
@@ -566,7 +582,7 @@ public class PlayerUIManager : MonoBehaviour
                 if (canPushOffWall)
                 {
                     canPushOffWall = false;
-                    HideBillboardUI();
+                    HideBillboardUI(pushBillboardObject);
                 }
             }
             return;
@@ -576,7 +592,7 @@ public class PlayerUIManager : MonoBehaviour
             if (canPushOffWall)
             {
                 canPushOffWall = false;
-                HideBillboardUI();
+                HideBillboardUI(pushBillboardObject);
             }
         }
     }
@@ -630,7 +646,7 @@ public class PlayerUIManager : MonoBehaviour
         if (rb.linearVelocity.magnitude <= player.PushSpeed)
         {
             //Debug.Log("Push off raycast happening");
-            if (hit.Value.transform.CompareTag("Barrier") && !barInRaycast && !barInPeripheral)
+            if (hit.Value.transform.CompareTag("Barrier") && !barInRaycast /*&& !barInPeripheral*/)
             {
                 player.PotentialWall = hit.Value.transform;
                 //if in tutorial mode
@@ -640,8 +656,8 @@ public class PlayerUIManager : MonoBehaviour
                 {
                     if (player.CanPushOff)
                     {
-                        ShowBillboardUI(spaceIndicator, null, "SPACE", true);
-                        billboardObject.transform.position = hit.Value.point;
+                        ShowBillboardUI(pushBillboardObject,spaceIndicator, null, "SPACE", true);
+                        pushBillboardObject.transform.position = hit.Value.point;
                         canPushOffWall = true;
                     }
                 }
@@ -673,13 +689,13 @@ public class PlayerUIManager : MonoBehaviour
                     {
                         //Debug.Log("I see a stim dispenser");
 
-                        ShowBillboardUI(keyFIndicator, null, "refill e-stims");
+                        ShowBillboardUI(billboardObject,keyFIndicator, null, "refill e-stims");
                         billboardObject.transform.position = hit.Value.point;
 
                     }
                     else
                     {
-                        ShowBillboardUI(keyFIndicator, null, "estims full");
+                        ShowBillboardUI(billboardObject, keyFIndicator, null, "estims full");
                         billboardObject.transform.position = hit.Value.point;
                     }
                 }
@@ -710,20 +726,20 @@ public class PlayerUIManager : MonoBehaviour
                 if (!wristMonitor.HasWristMonitor)
                 {
 
-                    ShowBillboardUI(null, new Color(1f,1f,1f,0f), null, "requires wrist monitor", true);
+                    ShowBillboardUI(billboardObject, null, new Color(1f,1f,1f,0f), null, "requires wrist monitor", true);
                     billboardObject.transform.position = hit.Value.point;
                     return;
                 }
 
                 if (terminal.isActivated)
                 {
-                    HideBillboardUI();
+                    HideBillboardUI(billboardObject);
                     return;
                 }
                 else
                 {
                     terminal.isLookedAt = true;
-                    ShowBillboardUI(keyFIndicator, null, "press to reconnect alan", true);
+                    ShowBillboardUI(billboardObject,keyFIndicator, null, "press to reconnect alan", true);
                     billboardObject.transform.position = hit.Value.point;
                     //Debug.Log("Deactivated TERMINAL HIT");
                 }
@@ -759,7 +775,7 @@ public class PlayerUIManager : MonoBehaviour
             floatingObjInRaycast = false;
             /*doorManager.DoorUI.SetActive(false);*/
 
-            HideBillboardUI();
+            HideBillboardUI(billboardObject);
         }
     }
     /// <summary>
@@ -784,7 +800,7 @@ public class PlayerUIManager : MonoBehaviour
 
         }
 
-        HideBillboardUI();
+        HideBillboardUI(pushBillboardObject);
     }
 
     public void ToggleThrowIndicatorVisible(bool visible)
@@ -1108,27 +1124,32 @@ public class PlayerUIManager : MonoBehaviour
         }
     }
 
-    // billboard UI interactions
+    //previously there was only one billboard object, many calls exist with this assumption in mind, this overload works for them.
     public void ShowBillboardUI(Sprite icon, Transform parent = null, String text = "", bool hideCrosshair = false)
     {
-        ShowBillboardUI(icon, new Color(1f, 1f, 1f, 1f), parent, text, hideCrosshair);
+        ShowBillboardUI(billboardObject, icon, new Color(1f, 1f, 1f, 1f), parent, text, hideCrosshair);
+    }
+    // billboard UI interactions
+    public void ShowBillboardUI(GameObject targetBillboard, Sprite icon, Transform parent = null, String text = "", bool hideCrosshair = false)
+    {
+        ShowBillboardUI(targetBillboard, icon, new Color(1f, 1f, 1f, 1f), parent, text, hideCrosshair);
         //Debug.Log("hiding crosshair icon");
     }
 
-    public void ShowBillboardUI(Sprite icon, Color color, Transform parent = null, String text = "", bool hideCrosshair = false)
+    public void ShowBillboardUI(GameObject targetBillboard, Sprite icon, Color color, Transform parent = null, String text = "", bool hideCrosshair = false)
     {
         billBoardObjNeeded = true;
         //Debug.Log($"[Billboard] ShowBillboardUI called: icon={icon}, parent={parent?.name ?? "NULL"}, text='{text}'");
-        if (billboardObject != null && billBoardObjNeeded)
+        if (targetBillboard != null && billBoardObjNeeded)
         {
-            TextMeshProUGUI tmp = billboardObject.GetComponentInChildren<TextMeshProUGUI>(true);
-            Image image = billboardObject.GetComponentInChildren<Image>(true);
+            TextMeshProUGUI tmp = targetBillboard.GetComponentInChildren<TextMeshProUGUI>(true);
+            Image image = targetBillboard.GetComponentInChildren<Image>(true);
 
             // only change things if they are different
             // only allows change if sprite, text, or parent is different from what it currently is
             if (image.sprite != icon ||
                 tmp.text != text ||
-                billboardObject.transform.parent != parent)
+                targetBillboard.transform.parent != parent)
             {
                 //Debug.Log("[Billboard] change detected, updating display");
                 // hides crosshair while billboard visible
@@ -1140,13 +1161,13 @@ public class PlayerUIManager : MonoBehaviour
                 image.color = color;
                 tmp.text = text;
 
-                billboardObject.transform.SetParent(parent, false);
-                billboardObject.transform.localPosition = Vector3.zero;
-                billboardObject.transform.localScale = new Vector3(iconScale,iconScale,iconScale);
-                billboardObject.transform.rotation = Quaternion.identity;
+                targetBillboard.transform.SetParent(parent, false);
+                targetBillboard.transform.localPosition = Vector3.zero;
+                targetBillboard.transform.localScale = new Vector3(iconScale,iconScale,iconScale);
+                targetBillboard.transform.rotation = Quaternion.identity;
 
                 // make visible
-                billboardObject.SetActive(true);
+                targetBillboard.SetActive(true);
                 //Debug.Log("showing billboard with text: " + text);
             }
             else
@@ -1156,13 +1177,18 @@ public class PlayerUIManager : MonoBehaviour
         }
         else
         {
-            Debug.LogError($"[Billboard] billboardObject null={billboardObject == null}, billBoardObjNeeded={billBoardObjNeeded}");
+            Debug.LogError($"[Billboard] billboardObject null={targetBillboard == null}, billBoardObjNeeded={billBoardObjNeeded}");
         }
     }
 
+    //previously, there was only one billboard object, it is being updated so there are multiple, many calls exist assuming the previous setup, this overlord works for those.
     public void HideBillboardUI()
     {
-        if (billboardObject != null && billBoardObjNeeded)
+        HideBillboardUI(billboardObject);
+    }
+    public void HideBillboardUI(GameObject targetBillboard)
+    {
+        if (targetBillboard != null && billBoardObjNeeded)
         {
             bool canHide = !pickupScript.CanPickUp &&
                       !CanPushOffNow &&
@@ -1185,12 +1211,12 @@ public class PlayerUIManager : MonoBehaviour
                 crosshair.color = crosshair.color = new Color(1f, 1f, 1f, 1f);
 
                 // deactivates billboard while not needed
-                billboardObject.SetActive(false);
+                targetBillboard.SetActive(false);
                 // removes itself as child of a parent
-                billboardObject.transform.SetParent(null,false);
+                targetBillboard.transform.SetParent(null,false);
 
-                TextMeshProUGUI tmp = billboardObject.GetComponentInChildren<TextMeshProUGUI>(true);
-                Image image = billboardObject.GetComponentInChildren<Image>(true);
+                TextMeshProUGUI tmp = targetBillboard.GetComponentInChildren<TextMeshProUGUI>(true);
+                Image image = targetBillboard.GetComponentInChildren<Image>(true);
 
                 //Debug.Log("hiding billboard with text: " + tmp.text);
 
@@ -1287,11 +1313,26 @@ public class PlayerUIManager : MonoBehaviour
         {
             Destroy(billboardObject);
         }
+
+        if (pushBillboardObject != null)
+        {
+            Destroy(pushBillboardObject);
+        }
         //reinstantiate from prefab
         if (billboardPrefab != null)
         {
             billboardObject = Instantiate(billboardPrefab);
             billboardObject.SetActive(false);
+        }
+        else
+        {
+            Debug.LogError("billboardPrefab is NULL - not assigned in Inspector!");
+        }
+        //copied method
+        if (pushBillboardObject != null)
+        {
+            pushBillboardObject = Instantiate(billboardPrefab);
+            pushBillboardObject.SetActive(false);
         }
         else
         {
