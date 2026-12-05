@@ -75,7 +75,7 @@ MonoBehaviour:
   - rid: 2853451506073731193
   - rid: 2853451506073731196
   - rid: 2853451506823463069
-  m_VersionTimestamp: 639317566623497972
+  m_VersionTimestamp: 639320486026707303
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 8483622773239611390}
   m_RuntimeGraph: {fileID: 7604982333152128989}
@@ -486,6 +486,11 @@ MonoBehaviour:
           Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: GeistInPoweredZone
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: PlayerInLOS
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
           PublicKeyToken=b77a5c561934e089
@@ -4468,7 +4473,7 @@ MonoBehaviour:
     - rid: 2853451506823463069
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -870.692, y: 926.83484}
+        Position: {x: -869.7952, y: 924.93805}
         ID:
           m_Value0: 14462202008372712522
           m_Value1: 7974697958575274609
@@ -4701,6 +4706,35 @@ MonoBehaviour:
           m_Value0: 10647184093326653772
           m_Value1: 10969640660492289750
         Name: SoundOfInterest
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 2853451600726065227
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: PlayerInLOS
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 2853451600726065228
+        LinkedVariable:
+          rid: 2853451600726065229
+    - rid: 2853451600726065228
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 2853451600726065229
+      type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 16964971746673156043
+          m_Value1: 12538938601245848397
+        Name: PlayerInLOS
         IsExposed: 1
         m_IsShared: 0
         m_Value: 0
@@ -4956,6 +4990,7 @@ MonoBehaviour:
         m_FieldValues:
         - rid: 6275783191529521508
         - rid: 741558606729052495
+        - rid: 2853451600726065227
     - rid: 6275783191529521291
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -5200,7 +5235,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
   m_Name: GeistBehavior Blackboard
   m_EditorClassIdentifier: 
-  VersionTimestamp: 639316970065127954
+  VersionTimestamp: 639320486014932347
   AssetID:
     m_Value0: 10680049138384230595
     m_Value1: 5833360969489413848
@@ -5466,7 +5501,7 @@ MonoBehaviour:
   - rid: 6275783188025704522
   - rid: 741558355756581127
   - rid: 741558491019215825
-  m_VersionTimestamp: 639316970065127954
+  m_VersionTimestamp: 639320486014932347
   m_CommandBuffer:
     m_Commands: []
   m_RuntimeBlackboardAsset: {fileID: 828218150188293131}
@@ -5745,8 +5780,8 @@ MonoBehaviour:
           rid: 741558288388980931
         BlackboardGroupReferences: []
         Root:
-          rid: 2853451508718501888
-        m_VersionTimestamp: 639317566623497972
+          rid: 2853451600726065230
+        m_VersionTimestamp: 639320486026707303
     - rid: 741558288388980931
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -5757,31 +5792,31 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 2853451508718501890
-        - rid: 2853451508718501891
-        - rid: 2853451508718501892
-        - rid: 2853451508718501893
-        - rid: 2853451508718501894
-        - rid: 2853451508718501895
-        - rid: 2853451508718501896
-        - rid: 2853451508718501897
-        - rid: 2853451508718501898
-        - rid: 2853451508718501899
-        - rid: 2853451508718501900
-        - rid: 2853451508718501901
-        - rid: 2853451508718501902
-        - rid: 2853451508718501903
-        - rid: 2853451508718501904
-        - rid: 2853451508718501905
-        - rid: 2853451508718501906
-        - rid: 2853451508718501907
-        - rid: 2853451508718501908
-        - rid: 2853451508718501909
-        - rid: 2853451508718501910
-        - rid: 2853451508718501911
-        - rid: 2853451508718501912
-        - rid: 2853451508718501913
-    - rid: 2853451508718501888
+        - rid: 2853451600726065232
+        - rid: 2853451600726065233
+        - rid: 2853451600726065234
+        - rid: 2853451600726065235
+        - rid: 2853451600726065236
+        - rid: 2853451600726065237
+        - rid: 2853451600726065238
+        - rid: 2853451600726065239
+        - rid: 2853451600726065240
+        - rid: 2853451600726065241
+        - rid: 2853451600726065242
+        - rid: 2853451600726065243
+        - rid: 2853451600726065244
+        - rid: 2853451600726065245
+        - rid: 2853451600726065246
+        - rid: 2853451600726065247
+        - rid: 2853451600726065248
+        - rid: 2853451600726065249
+        - rid: 2853451600726065250
+        - rid: 2853451600726065251
+        - rid: 2853451600726065252
+        - rid: 2853451600726065253
+        - rid: 2853451600726065254
+        - rid: 2853451600726065255
+    - rid: 2853451600726065230
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -5792,10 +5827,10 @@ MonoBehaviour:
         m_Parent:
           rid: -2
         m_Child:
-          rid: 2853451508718501889
+          rid: 2853451600726065231
         Repeat: 1
         AllowMultipleRepeatsPerTick: 0
-    - rid: 2853451508718501889
+    - rid: 2853451600726065231
       type: {class: SwitchComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -5804,15 +5839,15 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501888
+          rid: 2853451600726065230
         m_Children:
-        - rid: 2853451508718501914
+        - rid: 2853451600726065256
         - rid: -2
-        - rid: 2853451508718501915
+        - rid: 2853451600726065257
         m_RegisteredObservers: []
         EnumVariable:
-          rid: 2853451508718501891
-    - rid: 2853451508718501890
+          rid: 2853451600726065233
+    - rid: 2853451600726065232
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5820,7 +5855,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
-    - rid: 2853451508718501891
+    - rid: 2853451600726065233
       type: {class: 'BlackboardVariable`1[[GeistEnums, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5828,7 +5863,7 @@ MonoBehaviour:
           m_Value1: 2695299232475902003
         Name: New GeistEnums
         m_Value: 0
-    - rid: 2853451508718501892
+    - rid: 2853451600726065234
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5836,7 +5871,7 @@ MonoBehaviour:
           m_Value1: 11027967643936097922
         Name: IdleDuration
         m_Value: 3
-    - rid: 2853451508718501893
+    - rid: 2853451600726065235
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5844,7 +5879,7 @@ MonoBehaviour:
           m_Value1: 13820919097183583480
         Name: ClueIdleDuration
         m_Value: 0
-    - rid: 2853451508718501894
+    - rid: 2853451600726065236
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5852,7 +5887,7 @@ MonoBehaviour:
           m_Value1: 4361843957811821615
         Name: PlayerInAOE
         m_Value: 0
-    - rid: 2853451508718501895
+    - rid: 2853451600726065237
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5860,7 +5895,7 @@ MonoBehaviour:
           m_Value1: 10926018097004383361
         Name: NewPlayerInAOE
         m_Value: 0
-    - rid: 2853451508718501896
+    - rid: 2853451600726065238
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5868,7 +5903,7 @@ MonoBehaviour:
           m_Value1: 12538938601245848397
         Name: PlayerInLOS
         m_Value: 0
-    - rid: 2853451508718501897
+    - rid: 2853451600726065239
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5876,7 +5911,7 @@ MonoBehaviour:
           m_Value1: 16390586204217848287
         Name: LostLOSThisFrame
         m_Value: 1
-    - rid: 2853451508718501898
+    - rid: 2853451600726065240
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5884,7 +5919,7 @@ MonoBehaviour:
           m_Value1: 9638151678387937280
         Name: PlayerInGrabRange
         m_Value: 0
-    - rid: 2853451508718501899
+    - rid: 2853451600726065241
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5892,7 +5927,7 @@ MonoBehaviour:
           m_Value1: 15342076325086308317
         Name: PlayerHealthAboveOne
         m_Value: 0
-    - rid: 2853451508718501900
+    - rid: 2853451600726065242
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5900,7 +5935,7 @@ MonoBehaviour:
           m_Value1: 17322686352393109385
         Name: PlayerEnteredPoweredArea
         m_Value: 0
-    - rid: 2853451508718501901
+    - rid: 2853451600726065243
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5908,7 +5943,7 @@ MonoBehaviour:
           m_Value1: 2230319761689864178
         Name: PlayerWithinChaseDistance
         m_Value: 0
-    - rid: 2853451508718501902
+    - rid: 2853451600726065244
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5916,7 +5951,7 @@ MonoBehaviour:
           m_Value1: 11594226115409741945
         Name: PlayerShineFlashlightAtGeist
         m_Value: 0
-    - rid: 2853451508718501903
+    - rid: 2853451600726065245
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5924,7 +5959,7 @@ MonoBehaviour:
           m_Value1: 8653326109221584254
         Name: GeistBlinded
         m_Value: 0
-    - rid: 2853451508718501904
+    - rid: 2853451600726065246
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5932,7 +5967,7 @@ MonoBehaviour:
           m_Value1: 4315141849182302513
         Name: GeistInPoweredZone
         m_Value: 0
-    - rid: 2853451508718501905
+    - rid: 2853451600726065247
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5940,7 +5975,7 @@ MonoBehaviour:
           m_Value1: 6414128289449117539
         Name: NewElectricalZoneActivated
         m_Value: 0
-    - rid: 2853451508718501906
+    - rid: 2853451600726065248
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5948,7 +5983,7 @@ MonoBehaviour:
           m_Value1: 2030535405695962805
         Name: NewInterestPt
         m_Value: 0
-    - rid: 2853451508718501907
+    - rid: 2853451600726065249
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5956,7 +5991,7 @@ MonoBehaviour:
           m_Value1: 8709974112416880611
         Name: GeistAtInterestPt
         m_Value: 0
-    - rid: 2853451508718501908
+    - rid: 2853451600726065250
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5964,7 +5999,7 @@ MonoBehaviour:
           m_Value1: 3750897035322636874
         Name: UsingSensing
         m_Value: 0
-    - rid: 2853451508718501909
+    - rid: 2853451600726065251
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5972,7 +6007,7 @@ MonoBehaviour:
           m_Value1: 10969640660492289750
         Name: SoundOfInterest
         m_Value: 0
-    - rid: 2853451508718501910
+    - rid: 2853451600726065252
       type: {class: 'BlackboardVariable`1[[UnityEngine.Transform, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5980,7 +6015,7 @@ MonoBehaviour:
           m_Value1: 12201621064113637946
         Name: InterestPt
         m_Value: {fileID: 0}
-    - rid: 2853451508718501911
+    - rid: 2853451600726065253
       type: {class: 'BlackboardVariable`1[[UnityEngine.Transform, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5988,7 +6023,7 @@ MonoBehaviour:
           m_Value1: 7296018143174352263
         Name: CluePt
         m_Value: {fileID: 0}
-    - rid: 2853451508718501912
+    - rid: 2853451600726065254
       type: {class: 'BlackboardVariable`1[[UnityEngine.Transform, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5996,7 +6031,7 @@ MonoBehaviour:
           m_Value1: 10057254470248691922
         Name: NewActiveElectricalZone
         m_Value: {fileID: 0}
-    - rid: 2853451508718501913
+    - rid: 2853451600726065255
       type: {class: 'BlackboardVariable`1[[UnityEngine.Transform, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6004,7 +6039,7 @@ MonoBehaviour:
           m_Value1: 14358611326686175835
         Name: LastKnownPlayerPos
         m_Value: {fileID: 0}
-    - rid: 2853451508718501914
+    - rid: 2853451600726065256
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6013,13 +6048,13 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501889
+          rid: 2853451600726065231
         m_Children:
-        - rid: 2853451508718501916
-        - rid: 2853451508718501917
-        - rid: 2853451508718501918
+        - rid: 2853451600726065258
+        - rid: 2853451600726065259
+        - rid: 2853451600726065260
         m_RegisteredObservers: []
-    - rid: 2853451508718501915
+    - rid: 2853451600726065257
       type: {class: FollowCutSceneRouteAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6028,8 +6063,8 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501889
-    - rid: 2853451508718501916
+          rid: 2853451600726065231
+    - rid: 2853451600726065258
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6038,14 +6073,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501914
+          rid: 2853451600726065256
         m_Children:
-        - rid: 2853451508718501919
-        - rid: 2853451508718501920
-        - rid: 2853451508718501921
-        - rid: 2853451508718501922
+        - rid: 2853451600726065261
+        - rid: 2853451600726065262
+        - rid: 2853451600726065263
+        - rid: 2853451600726065264
         m_RegisteredObservers: []
-    - rid: 2853451508718501917
+    - rid: 2853451600726065259
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6054,12 +6089,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501914
+          rid: 2853451600726065256
         m_Children:
-        - rid: 2853451508718501923
-        - rid: 2853451508718501924
+        - rid: 2853451600726065265
+        - rid: 2853451600726065266
         m_RegisteredObservers: []
-    - rid: 2853451508718501918
+    - rid: 2853451600726065260
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6068,12 +6103,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501914
+          rid: 2853451600726065256
         m_Children:
-        - rid: 2853451508718501925
-        - rid: 2853451508718501926
+        - rid: 2853451600726065267
+        - rid: 2853451600726065268
         m_RegisteredObservers: []
-    - rid: 2853451508718501919
+    - rid: 2853451600726065261
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6082,13 +6117,13 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501916
+          rid: 2853451600726065258
         m_Children:
-        - rid: 2853451508718501927
+        - rid: 2853451600726065269
         m_RegisteredObservers:
         - Observer:
-            rid: 2853451508718501927
-    - rid: 2853451508718501920
+            rid: 2853451600726065269
+    - rid: 2853451600726065262
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6097,11 +6132,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501916
+          rid: 2853451600726065258
         m_Children:
-        - rid: 2853451508718501928
+        - rid: 2853451600726065270
         m_RegisteredObservers: []
-    - rid: 2853451508718501921
+    - rid: 2853451600726065263
       type: {class: PlayerLocationHintAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6110,12 +6145,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501916
+          rid: 2853451600726065258
         InterestPt:
-          rid: 2853451508718501910
+          rid: 2853451600726065252
         NewInterestPt:
-          rid: 2853451508718501906
-    - rid: 2853451508718501922
+          rid: 2853451600726065248
+    - rid: 2853451600726065264
       type: {class: SetRandInterestPtAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6124,14 +6159,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501916
+          rid: 2853451600726065258
         InterestPt:
-          rid: 2853451508718501910
+          rid: 2853451600726065252
         NewInterestPt:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         GeistAtInterestPt:
-          rid: 2853451508718501907
-    - rid: 2853451508718501923
+          rid: 2853451600726065249
+    - rid: 2853451600726065265
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6140,11 +6175,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501917
+          rid: 2853451600726065259
         m_Children:
-        - rid: 2853451508718501929
+        - rid: 2853451600726065271
         m_RegisteredObservers: []
-    - rid: 2853451508718501924
+    - rid: 2853451600726065266
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6153,11 +6188,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501917
+          rid: 2853451600726065259
         m_Children:
-        - rid: 2853451508718501930
+        - rid: 2853451600726065272
         m_RegisteredObservers: []
-    - rid: 2853451508718501925
+    - rid: 2853451600726065267
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6166,11 +6201,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501918
+          rid: 2853451600726065260
         m_Children:
-        - rid: 2853451508718501931
+        - rid: 2853451600726065273
         m_RegisteredObservers: []
-    - rid: 2853451508718501926
+    - rid: 2853451600726065268
       type: {class: MoveToInterestPtAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6179,30 +6214,30 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501918
+          rid: 2853451600726065260
         Geist:
-          rid: 2853451508718501890
+          rid: 2853451600726065232
         InterestPt:
-          rid: 2853451508718501910
+          rid: 2853451600726065252
         CluePt:
-          rid: 2853451508718501911
+          rid: 2853451600726065253
         NewInterestPt:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         PlayerInAOE:
-          rid: 2853451508718501894
+          rid: 2853451600726065236
         NewPlayerInAOE:
-          rid: 2853451508718501895
+          rid: 2853451600726065237
         PlayerInLOS:
-          rid: 2853451508718501896
+          rid: 2853451600726065238
         UseSensing:
-          rid: 2853451508718501908
+          rid: 2853451600726065250
         SoundOfInterest:
-          rid: 2853451508718501909
+          rid: 2853451600726065251
         GeistAtInterestPt:
-          rid: 2853451508718501907
+          rid: 2853451600726065249
         GeistInPoweredZone:
-          rid: 2853451508718501904
-    - rid: 2853451508718501927
+          rid: 2853451600726065246
+    - rid: 2853451600726065269
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6211,14 +6246,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501919
+          rid: 2853451600726065261
         m_Child:
-          rid: 2853451508718501932
+          rid: 2853451600726065274
         m_Conditions:
-        - rid: 2853451508718501933
+        - rid: 2853451600726065275
         m_RequiresAllConditions: 0
         m_ObserverType: 2
-    - rid: 2853451508718501928
+    - rid: 2853451600726065270
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6227,11 +6262,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501920
+          rid: 2853451600726065262
         m_Children:
-        - rid: 2853451508718501934
+        - rid: 2853451600726065276
         m_RegisteredObservers: []
-    - rid: 2853451508718501929
+    - rid: 2853451600726065271
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6240,14 +6275,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501923
+          rid: 2853451600726065265
         m_Child:
-          rid: 2853451508718501935
+          rid: 2853451600726065277
         m_Conditions:
-        - rid: 2853451508718501936
+        - rid: 2853451600726065278
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501930
+    - rid: 2853451600726065272
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6256,14 +6291,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501924
+          rid: 2853451600726065266
         m_Child:
-          rid: 2853451508718501937
+          rid: 2853451600726065279
         m_Conditions:
-        - rid: 2853451508718501938
+        - rid: 2853451600726065280
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501931
+    - rid: 2853451600726065273
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6272,14 +6307,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501925
+          rid: 2853451600726065267
         m_Child:
-          rid: 2853451508718501939
+          rid: 2853451600726065281
         m_Conditions:
-        - rid: 2853451508718501940
+        - rid: 2853451600726065282
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501932
+    - rid: 2853451600726065274
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6288,19 +6323,19 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501927
+          rid: 2853451600726065269
         m_Children:
-        - rid: 2853451508718501941
-        - rid: 2853451508718501942
+        - rid: 2853451600726065283
+        - rid: 2853451600726065284
         m_RegisteredObservers: []
-    - rid: 2853451508718501933
+    - rid: 2853451600726065275
       type: {class: PlayerInGeistAoeCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         PlayerInAOE:
-          rid: 2853451508718501894
-    - rid: 2853451508718501934
+          rid: 2853451600726065236
+    - rid: 2853451600726065276
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6309,14 +6344,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501928
+          rid: 2853451600726065270
         m_Child:
-          rid: 2853451508718501943
+          rid: 2853451600726065285
         m_Conditions:
-        - rid: 2853451508718501944
+        - rid: 2853451600726065286
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501935
+    - rid: 2853451600726065277
       type: {class: InterestPtToClosestPhasePtAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6325,25 +6360,25 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501929
+          rid: 2853451600726065271
         InterestPt:
-          rid: 2853451508718501910
+          rid: 2853451600726065252
         GeistInPoweredZone:
-          rid: 2853451508718501904
+          rid: 2853451600726065246
         GeistAtInterestPt:
-          rid: 2853451508718501907
-    - rid: 2853451508718501936
+          rid: 2853451600726065249
+    - rid: 2853451600726065278
       type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         Graph:
           rid: 741558288388980930
         Variable:
-          rid: 2853451508718501904
+          rid: 2853451600726065246
         Operator:
-          rid: 2853451508718501945
+          rid: 2853451600726065287
         ComparisonValue:
-          rid: 2853451508718501946
-    - rid: 2853451508718501937
+          rid: 2853451600726065288
+    - rid: 2853451600726065279
       type: {class: AstarToInterestPtAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6352,25 +6387,25 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501930
+          rid: 2853451600726065272
         InterestPt:
-          rid: 2853451508718501947
+          rid: 2853451600726065289
         NewInterestPt:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         GeistAtInterstPt:
-          rid: 2853451508718501907
-    - rid: 2853451508718501938
+          rid: 2853451600726065249
+    - rid: 2853451600726065280
       type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         Graph:
           rid: 741558288388980930
         Variable:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         Operator:
-          rid: 2853451508718501948
+          rid: 2853451600726065290
         ComparisonValue:
-          rid: 2853451508718501949
-    - rid: 2853451508718501939
+          rid: 2853451600726065291
+    - rid: 2853451600726065281
       type: {class: IdleAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6379,23 +6414,23 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501931
+          rid: 2853451600726065273
         Duration:
-          rid: 2853451508718501892
+          rid: 2853451600726065234
         GeistAtInterestPt:
-          rid: 2853451508718501907
+          rid: 2853451600726065249
         NewInterestPt:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         InterestPt:
-          rid: 2853451508718501910
-    - rid: 2853451508718501940
+          rid: 2853451600726065252
+    - rid: 2853451600726065282
       type: {class: GeistAtInterestPtCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         GeistAtInterestPt:
-          rid: 2853451508718501907
-    - rid: 2853451508718501941
+          rid: 2853451600726065249
+    - rid: 2853451600726065283
       type: {class: PlayerInAoeTestAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6404,12 +6439,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501932
+          rid: 2853451600726065274
         PlayerInAOE:
-          rid: 2853451508718501894
+          rid: 2853451600726065236
         GeistBlinded:
-          rid: 2853451508718501903
-    - rid: 2853451508718501942
+          rid: 2853451600726065245
+    - rid: 2853451600726065284
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6418,15 +6453,15 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501932
+          rid: 2853451600726065274
         m_Children:
-        - rid: 2853451508718501950
-        - rid: 2853451508718501951
-        - rid: 2853451508718501952
-        - rid: 2853451508718501953
-        - rid: 2853451508718501954
+        - rid: 2853451600726065292
+        - rid: 2853451600726065293
+        - rid: 2853451600726065294
+        - rid: 2853451600726065295
+        - rid: 2853451600726065296
         m_RegisteredObservers: []
-    - rid: 2853451508718501943
+    - rid: 2853451600726065285
       type: {class: SaveNewElectricalZoneLocationAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6435,25 +6470,25 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501934
+          rid: 2853451600726065276
         NewElectricalZone:
-          rid: 2853451508718501912
+          rid: 2853451600726065254
         GeistInPoweredZone:
-          rid: 2853451508718501904
+          rid: 2853451600726065246
         NewElectricalZoneActivated:
-          rid: 2853451508718501905
-    - rid: 2853451508718501944
+          rid: 2853451600726065247
+    - rid: 2853451600726065286
       type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         Graph:
           rid: 741558288388980930
         Variable:
-          rid: 2853451508718501905
+          rid: 2853451600726065247
         Operator:
-          rid: 2853451508718501955
+          rid: 2853451600726065297
         ComparisonValue:
-          rid: 2853451508718501956
-    - rid: 2853451508718501945
+          rid: 2853451600726065298
+    - rid: 2853451600726065287
       type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6461,7 +6496,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 2853451508718501946
+    - rid: 2853451600726065288
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6469,7 +6504,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 1
-    - rid: 2853451508718501947
+    - rid: 2853451600726065289
       type: {class: 'ComponentToGameObjectBlackboardVariable`1[[UnityEngine.Transform, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6478,8 +6513,8 @@ MonoBehaviour:
         Name: 
         m_Value: {fileID: 0}
         m_LinkedVariable:
-          rid: 2853451508718501910
-    - rid: 2853451508718501948
+          rid: 2853451600726065252
+    - rid: 2853451600726065290
       type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6487,7 +6522,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 2853451508718501949
+    - rid: 2853451600726065291
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6495,7 +6530,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 1
-    - rid: 2853451508718501950
+    - rid: 2853451600726065292
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6504,12 +6539,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501942
+          rid: 2853451600726065284
         m_Children:
-        - rid: 2853451508718501957
-        - rid: 2853451508718501958
+        - rid: 2853451600726065299
+        - rid: 2853451600726065300
         m_RegisteredObservers: []
-    - rid: 2853451508718501951
+    - rid: 2853451600726065293
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6518,11 +6553,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501942
+          rid: 2853451600726065284
         m_Children:
-        - rid: 2853451508718501959
+        - rid: 2853451600726065301
         m_RegisteredObservers: []
-    - rid: 2853451508718501952
+    - rid: 2853451600726065294
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6531,11 +6566,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501942
+          rid: 2853451600726065284
         m_Children:
-        - rid: 2853451508718501960
+        - rid: 2853451600726065302
         m_RegisteredObservers: []
-    - rid: 2853451508718501953
+    - rid: 2853451600726065295
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6544,11 +6579,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501942
+          rid: 2853451600726065284
         m_Children:
-        - rid: 2853451508718501961
+        - rid: 2853451600726065303
         m_RegisteredObservers: []
-    - rid: 2853451508718501954
+    - rid: 2853451600726065296
       type: {class: SetInterestPtInAoeAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6557,14 +6592,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501942
+          rid: 2853451600726065284
         InterestPt:
-          rid: 2853451508718501910
+          rid: 2853451600726065252
         NewInterestPt:
-          rid: 2853451508718501906
+          rid: 2853451600726065248
         GeistAtInterestPt:
-          rid: 2853451508718501907
-    - rid: 2853451508718501955
+          rid: 2853451600726065249
+    - rid: 2853451600726065297
       type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6572,7 +6607,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 2853451508718501956
+    - rid: 2853451600726065298
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -6580,7 +6615,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 1
-    - rid: 2853451508718501957
+    - rid: 2853451600726065299
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6589,14 +6624,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501950
+          rid: 2853451600726065292
         m_Child:
-          rid: 2853451508718501962
+          rid: 2853451600726065304
         m_Conditions:
-        - rid: 2853451508718501963
+        - rid: 2853451600726065305
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501958
+    - rid: 2853451600726065300
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6605,12 +6640,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501950
+          rid: 2853451600726065292
         m_Children:
-        - rid: 2853451508718501964
-        - rid: 2853451508718501965
+        - rid: 2853451600726065306
+        - rid: 2853451600726065307
         m_RegisteredObservers: []
-    - rid: 2853451508718501959
+    - rid: 2853451600726065301
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6619,14 +6654,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501951
+          rid: 2853451600726065293
         m_Child:
-          rid: 2853451508718501966
+          rid: 2853451600726065308
         m_Conditions:
-        - rid: 2853451508718501967
+        - rid: 2853451600726065309
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501960
+    - rid: 2853451600726065302
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6635,14 +6670,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501952
+          rid: 2853451600726065294
         m_Child:
-          rid: 2853451508718501968
+          rid: 2853451600726065310
         m_Conditions:
-        - rid: 2853451508718501969
+        - rid: 2853451600726065311
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501961
+    - rid: 2853451600726065303
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6651,14 +6686,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501953
+          rid: 2853451600726065295
         m_Child:
-          rid: 2853451508718501970
+          rid: 2853451600726065312
         m_Conditions:
-        - rid: 2853451508718501971
+        - rid: 2853451600726065313
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501962
+    - rid: 2853451600726065304
       type: {class: PlayerInLosTestAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6667,19 +6702,19 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501957
+          rid: 2853451600726065299
         PlayerInLOS:
-          rid: 2853451508718501896
-    - rid: 2853451508718501963
+          rid: 2853451600726065238
+    - rid: 2853451600726065305
       type: {class: PlayerInGeistLosCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         PlayerInLOS:
-          rid: 2853451508718501896
+          rid: 2853451600726065238
         GeistBlinded:
-          rid: 2853451508718501903
-    - rid: 2853451508718501964
+          rid: 2853451600726065245
+    - rid: 2853451600726065306
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6688,11 +6723,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501958
+          rid: 2853451600726065300
         m_Children:
-        - rid: 2853451508718501972
+        - rid: 2853451600726065314
         m_RegisteredObservers: []
-    - rid: 2853451508718501965
+    - rid: 2853451600726065307
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6701,11 +6736,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501958
+          rid: 2853451600726065300
         m_Children:
-        - rid: 2853451508718501973
+        - rid: 2853451600726065315
         m_RegisteredObservers: []
-    - rid: 2853451508718501966
+    - rid: 2853451600726065308
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6714,20 +6749,20 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501959
+          rid: 2853451600726065301
         m_Children:
-        - rid: 2853451508718501974
+        - rid: 2853451600726065316
         m_RegisteredObservers: []
-    - rid: 2853451508718501967
+    - rid: 2853451600726065309
       type: {class: LostLosThisFrameCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         LostLOSThisFrame:
-          rid: 2853451508718501897
+          rid: 2853451600726065239
         PlayerInLOS:
-          rid: 2853451508718501896
-    - rid: 2853451508718501968
+          rid: 2853451600726065238
+    - rid: 2853451600726065310
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6736,18 +6771,18 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501960
+          rid: 2853451600726065302
         m_Children:
-        - rid: 2853451508718501975
+        - rid: 2853451600726065317
         m_RegisteredObservers: []
-    - rid: 2853451508718501969
+    - rid: 2853451600726065311
       type: {class: UsingSensingCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         UsingSense:
-          rid: 2853451508718501908
-    - rid: 2853451508718501970
+          rid: 2853451600726065250
+    - rid: 2853451600726065312
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6756,19 +6791,19 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501961
+          rid: 2853451600726065303
         m_Children:
-        - rid: 2853451508718501976
-        - rid: 2853451508718501977
+        - rid: 2853451600726065318
+        - rid: 2853451600726065319
         m_RegisteredObservers: []
-    - rid: 2853451508718501971
+    - rid: 2853451600726065313
       type: {class: CluePtNullCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         CluePt:
-          rid: 2853451508718501911
-    - rid: 2853451508718501972
+          rid: 2853451600726065253
+    - rid: 2853451600726065314
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6777,14 +6812,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501964
+          rid: 2853451600726065306
         m_Child:
-          rid: 2853451508718501978
+          rid: 2853451600726065320
         m_Conditions:
-        - rid: 2853451508718501979
+        - rid: 2853451600726065321
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501973
+    - rid: 2853451600726065315
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6793,14 +6828,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501965
+          rid: 2853451600726065307
         m_Child:
-          rid: 2853451508718501980
+          rid: 2853451600726065322
         m_Conditions:
-        - rid: 2853451508718501981
+        - rid: 2853451600726065323
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501974
+    - rid: 2853451600726065316
       type: {class: SavePlayerLastKnownPositionAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6809,14 +6844,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501966
+          rid: 2853451600726065308
         CluePt:
-          rid: 2853451508718501911
+          rid: 2853451600726065253
         LastKnownPlayerPos:
-          rid: 2853451508718501913
+          rid: 2853451600726065255
         GeistInPoweredZone:
-          rid: 2853451508718501904
-    - rid: 2853451508718501975
+          rid: 2853451600726065246
+    - rid: 2853451600726065317
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6825,11 +6860,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501968
+          rid: 2853451600726065310
         m_Children:
-        - rid: 2853451508718501982
+        - rid: 2853451600726065324
         m_RegisteredObservers: []
-    - rid: 2853451508718501976
+    - rid: 2853451600726065318
       type: {class: CluePtIdleAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6838,16 +6873,16 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501970
+          rid: 2853451600726065312
         CluePt:
-          rid: 2853451508718501911
+          rid: 2853451600726065253
         ClueIdleDuration:
-          rid: 2853451508718501893
+          rid: 2853451600726065235
         UsingSense:
-          rid: 2853451508718501908
+          rid: 2853451600726065250
         SoundOfInterest:
-          rid: 2853451508718501909
-    - rid: 2853451508718501977
+          rid: 2853451600726065251
+    - rid: 2853451600726065319
       type: {class: InvestigateCluePtAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6856,12 +6891,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501970
+          rid: 2853451600726065312
         CluePt:
-          rid: 2853451508718501911
+          rid: 2853451600726065253
         GeistInPoweredZone:
-          rid: 2853451508718501904
-    - rid: 2853451508718501978
+          rid: 2853451600726065246
+        PlayerInLOS:
+          rid: 2853451600726065238
+    - rid: 2853451600726065320
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6870,19 +6907,19 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501972
+          rid: 2853451600726065314
         m_Children:
-        - rid: 2853451508718501983
-        - rid: 2853451508718501984
+        - rid: 2853451600726065325
+        - rid: 2853451600726065326
         m_RegisteredObservers: []
-    - rid: 2853451508718501979
+    - rid: 2853451600726065321
       type: {class: PlayerInGrabRangeCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         PlayerInGrabRange:
-          rid: 2853451508718501898
-    - rid: 2853451508718501980
+          rid: 2853451600726065240
+    - rid: 2853451600726065322
       type: {class: StraightLineChaseAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6891,19 +6928,19 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501973
+          rid: 2853451600726065315
         PlayerInLOS:
-          rid: 2853451508718501896
+          rid: 2853451600726065238
         GeistInPoweredZone:
-          rid: 2853451508718501904
-    - rid: 2853451508718501981
+          rid: 2853451600726065246
+    - rid: 2853451600726065323
       type: {class: PlayerWithinChaseDistanceCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         PlayerWithinChaseDistance:
-          rid: 2853451508718501901
-    - rid: 2853451508718501982
+          rid: 2853451600726065243
+    - rid: 2853451600726065324
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6912,14 +6949,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501975
+          rid: 2853451600726065317
         m_Child:
-          rid: 2853451508718501985
+          rid: 2853451600726065327
         m_Conditions:
-        - rid: 2853451508718501986
+        - rid: 2853451600726065328
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501983
+    - rid: 2853451600726065325
       type: {class: GrabPlayerAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6928,8 +6965,8 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501978
-    - rid: 2853451508718501984
+          rid: 2853451600726065320
+    - rid: 2853451600726065326
       type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6938,12 +6975,12 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501978
+          rid: 2853451600726065320
         m_Children:
-        - rid: 2853451508718501987
-        - rid: 2853451508718501988
+        - rid: 2853451600726065329
+        - rid: 2853451600726065330
         m_RegisteredObservers: []
-    - rid: 2853451508718501985
+    - rid: 2853451600726065327
       type: {class: SaveLocationOfSoundOfInterestAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6952,21 +6989,21 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501982
+          rid: 2853451600726065324
         SoundOfInterest:
-          rid: 2853451508718501909
+          rid: 2853451600726065251
         CluePt:
-          rid: 2853451508718501911
+          rid: 2853451600726065253
         GeistInPoweredZone:
-          rid: 2853451508718501904
-    - rid: 2853451508718501986
+          rid: 2853451600726065246
+    - rid: 2853451600726065328
       type: {class: SoundOfInterestPlayedCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         SoundOfInterest:
-          rid: 2853451508718501909
-    - rid: 2853451508718501987
+          rid: 2853451600726065251
+    - rid: 2853451600726065329
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6975,11 +7012,11 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501984
+          rid: 2853451600726065326
         m_Children:
-        - rid: 2853451508718501989
+        - rid: 2853451600726065331
         m_RegisteredObservers: []
-    - rid: 2853451508718501988
+    - rid: 2853451600726065330
       type: {class: KillPlayerAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6988,8 +7025,8 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501984
-    - rid: 2853451508718501989
+          rid: 2853451600726065326
+    - rid: 2853451600726065331
       type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6998,14 +7035,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501987
+          rid: 2853451600726065329
         m_Child:
-          rid: 2853451508718501990
+          rid: 2853451600726065332
         m_Conditions:
-        - rid: 2853451508718501991
+        - rid: 2853451600726065333
         m_RequiresAllConditions: 0
         m_ObserverType: 0
-    - rid: 2853451508718501990
+    - rid: 2853451600726065332
       type: {class: ThrowPlayerAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -7014,14 +7051,14 @@ MonoBehaviour:
         Graph:
           rid: 741558288388980930
         m_Parent:
-          rid: 2853451508718501989
-    - rid: 2853451508718501991
+          rid: 2853451600726065331
+    - rid: 2853451600726065333
       type: {class: PlayerHealthAboveOneCondition, ns: , asm: Assembly-CSharp}
       data:
         Graph:
           rid: 741558288388980930
         PlayerHealthAbove1:
-          rid: 2853451508718501899
+          rid: 2853451600726065241
 --- !u!114 &8483622773239611390
 MonoBehaviour:
   m_ObjectHideFlags: 0

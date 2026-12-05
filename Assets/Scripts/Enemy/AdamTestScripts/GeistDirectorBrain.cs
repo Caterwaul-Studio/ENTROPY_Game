@@ -5,6 +5,7 @@ using System.Linq;
 using Unity.AppUI.Core;
 using Unity.Behavior;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UIElements;
 
 
@@ -98,7 +99,7 @@ public class GeistDirectorBrain : MonoBehaviour
     [SerializeField] private AudioSource[] potentialSoundsOfInterest = null;
     [SerializeField] private List<AudioSource> debugCurrentSounds = new List<AudioSource>(); // read-only view, don't assign
     [SerializeField] private readonly List<AudioSource> soundBuffer = new List<AudioSource>();
-    private Transform soundMarker;
+    [SerializeField] private Transform  soundMarker;
 
     [Header("Investigate")]
     [SerializeField] private float investigateRadius = 6f;
@@ -181,13 +182,13 @@ public class GeistDirectorBrain : MonoBehaviour
         geist.GetVariable("ClueIdleDuration", out clueIdleDuration);
         
         usingSensing.Value = useSensing;
-        if (usingSensing == null)
-            Debug.LogError("[Brain] Blackboard variable 'UsingSensing' not found. Check the exact name in the graph.");
-        else
+        //if (usingSensing == null)
+        //    Debug.Log($"[SOI-0] soundOfInterest bound={(soundOfInterest != null)}, clueIdleDuration bound={(clueIdleDuration != null)}, usingSensing={usingSensing?.Value}");
+        if(usingSensing != null)
         {
             bool sensing = GeistTelemetry.I != null ? GeistTelemetry.I.UsesSensing : useSensingFallback;
             usingSensing.Value = sensing;
-            Debug.Log($"[Brain] UsingSensing set to {sensing}");
+            //Debug.Log($"[Brain] UsingSensing set to {sensing}");
         }
         GeistTelemetry.RegisterGeist(transform);
     }
@@ -212,11 +213,12 @@ public class GeistDirectorBrain : MonoBehaviour
 
         if (usingSensing.Value)
         {
-            bool soundInterest = CheckForSoundOfInterest(GetPotentialSoundsOfInterest()).Item1;
-            if (soundOfInterest.Value != soundInterest)
+            bool heard = CheckForSoundOfInterest(GetPotentialSoundsOfInterest()).Item1;
+            if (soundOfInterest.Value != heard)
             {
-                soundOfInterest.Value = soundInterest;
-                if (soundInterest) GeistTelemetry.Cause(CauseType.Sound);
+                Debug.Log($"[SOI-4] blackboard SoundOfInterest {soundOfInterest.Value} -> {heard} (usingSensing={usingSensing.Value})");
+                soundOfInterest.Value = heard;
+                if (heard) GeistTelemetry.Cause(CauseType.Sound);
             }
         }
 
@@ -416,17 +418,21 @@ public class GeistDirectorBrain : MonoBehaviour
 
     #region Sound of Interest
     public Transform SoundMarker => soundMarker;
+    private AudioSource lastHeardSource;
+
     public (bool, AudioSource) CheckForSoundOfInterest(AudioSource[] audios)
     {
+        if(audios == null || audios.Length == 0) return (false, null);
         // if an audio source of this type is playing: stims, grab, what ever else become contained under it in the future
-        foreach(AudioSource audio in audios)
+        foreach (AudioSource audio in audios)
         {
             if (audio == null || !audio.isPlaying) continue;
+            float radius = detectionRadius > 0f ? detectionRadius : defaultDetectionRadius;
             //do a distance check to scale volume benchmarks
             Vector3 difference = audio.transform.position - geist.transform.position;
             //scaled by detection radius
             float distance = difference.magnitude / detectionRadius;
-                
+
             //benchmarks that determine if the Geist can hear the sound at the distance it detects it from
             //put into ranges as they don't need to equal, just fall in the same range. if a sound isn't loud enough, it won't be heard
             //if (distance > 0.75f && playerAudioSource.volume >= 0.5f || 
@@ -434,13 +440,18 @@ public class GeistDirectorBrain : MonoBehaviour
             //    distance > 0.25f && distance < 0.5f && playerAudioSource.volume >= 0.16f && playerAudioSource.volume < 0.32f ||
             //    distance > 0f && distance < 0.25f && playerAudioSource.volume >= 0f && playerAudioSource.volume < 0.16f)
             //{
-            if(audio.volume > 0.16f)
+            //Debug.Log($"[SOI-3] checking '{audio.name}' vol={audio.volume:F2} dist={difference.magnitude:F1} radius={radius:F1}", audio);
+            if (audio.volume > 0.16f)
             {
-                soundMarker.position = audio.transform.position;
-                soundOfInterest.Value = true;
-                clueIdleDuration.Value = Mathf.Clamp(distance * maxClueIdleDuration, 0f, maxClueIdleDuration);
+                if (audio != lastHeardSource)
+                {
+                    lastHeardSource = audio;
+                    soundMarker.position = audio.transform.position;
+                    clueIdleDuration.Value = Mathf.Clamp(distance * maxClueIdleDuration, 0f, maxClueIdleDuration);
+                }
                 return (true, audio);
             }
+            //else Debug.Log($"[SOI-3] '{audio.name}' too quiet ({audio.volume:F2})", audio);
             //}
         }
         return (false, null);
@@ -448,31 +459,33 @@ public class GeistDirectorBrain : MonoBehaviour
 
     public AudioSource[] GetPotentialSoundsOfInterest()
     {
-        debugCurrentSounds.Clear();
-        debugCurrentSounds.AddRange(soundBuffer);
-        soundBuffer.Clear();
-        if (playerAudio == null) return soundBuffer.ToArray();
+        // drop sounds that finished or were destroyed
+        soundBuffer.RemoveAll(s => s == null || !s.isPlaying);
 
-        if (playerAudio.playerAudioSource != null)
+        // player's own source
+        if (playerAudio != null && playerAudio.playerAudioSource != null
+            && playerAudio.playerAudioSource.isPlaying
+            && !soundBuffer.Contains(playerAudio.playerAudioSource))
             soundBuffer.Add(playerAudio.playerAudioSource);
 
-        // one-shots spawned by PlayBounceSoundAtPosition
-        if (playerAudio.allAudioContainer != null)
-        {
-            Debug.Log($"[GeistDirectorBrain] GetPotentialSoundsOfInterest: found {playerAudio.allAudioContainer.childCount} children in the audio container", this);
-            foreach (AudioSource s in playerAudio.allAudioContainer.GetComponentsInChildren<AudioSource>(false))
-                if (s != null && s != playerAudio.playerAudioSource)
-                    soundBuffer.Add(s);
-        }      
-
-        // extra sources assigned in the inspector (doors, machinery, etc.)
-        if (potentialSoundsOfInterest != null)
-            foreach (AudioSource s in potentialSoundsOfInterest)
-                if (s != null && !soundBuffer.Contains(s))
-                    soundBuffer.Add(s);
-
+        // drop sounds that finished or were destroyed
+        soundBuffer.RemoveAll(s => s == null || !s.isPlaying);
         return soundBuffer.ToArray();
     }
+
+    /// <summary>
+    /// Adds a sound to teh list from the SoundOfInteesScript attached to the audioource near the Geist
+    /// </summary>
+    /// <param name="audioSource"></param>
+    /// <param name="soundType"></param>
+    /// <returns></returns>
+    public void AddToPotentialSoundsOfInterests(AudioSource audioSource, SoundOfInterest.SoundType soundType)
+    {
+        if (audioSource == null || soundBuffer.Contains(audioSource)) return;
+        soundBuffer.Add(audioSource);
+        //Debug.Log($"[SOI-2] buffered {audioSource.name}, buffer count={soundBuffer.Count}");
+    }
+        
 
 
     #endregion

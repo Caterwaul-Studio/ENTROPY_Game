@@ -21,6 +21,9 @@ public partial class SaveLocationOfSoundOfInterestAction : Action
 
         if (SoundOfInterest != null && SoundOfInterest.Value == true && !GeistInPoweredZone.Value)
         {
+            // already saved this one: don't redo the work or the telemetry
+            if (CluePt.Value == brain.SoundMarker) return Status.Success;
+
             Debug.Log("Sound of interest being set as clue pt");
             GeistTelemetry.Cause(CauseType.Sound);
             CluePt.Value = brain.SoundMarker;

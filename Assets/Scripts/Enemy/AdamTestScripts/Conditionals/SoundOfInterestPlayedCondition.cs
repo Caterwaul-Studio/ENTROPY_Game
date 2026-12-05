@@ -9,12 +9,7 @@ public partial class SoundOfInterestPlayedCondition : Condition
     [SerializeReference] public BlackboardVariable<bool> SoundOfInterest;
     public override bool IsTrue()
     {
-        GeistDirectorBrain brain = GameObject.GetComponent<GeistDirectorBrain>();
-        if (brain == null || SoundOfInterest == null) return false;
-
-        (bool heard, AudioSource clue) = brain.CheckForSoundOfInterest(brain.GetPotentialSoundsOfInterest());
-        SoundOfInterest.Value = heard;
-        return heard;
+        return SoundOfInterest != null && SoundOfInterest.Value;
     }
 
 }

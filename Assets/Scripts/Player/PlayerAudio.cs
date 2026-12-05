@@ -25,6 +25,7 @@ public class PlayerAudio : MonoBehaviour
     public AudioClip kickOffWall;
 
     public AudioMixerGroup playerGroup;
+    public SoundOfInterest soundOfInterest;
 
     public void PlaySoftBounce(Vector3 position)
     {
@@ -78,6 +79,12 @@ public class PlayerAudio : MonoBehaviour
 
         GameObject audioObj = Instantiate(audioSourcePrefab, position, Quaternion.identity, audioContainer);
         AudioSource newSource = audioObj.GetComponent<AudioSource>();
+        //add the sound of interest componenet to the audioObj for Geist checks
+        // Reuse one if the prefab already has it, otherwise add it
+        SoundOfInterest sound = audioObj.GetComponent<SoundOfInterest>();
+        if (sound == null)
+            sound = audioObj.AddComponent<SoundOfInterest>();
+
         if (newSource == null) return;
 
         newSource.clip = clip;
