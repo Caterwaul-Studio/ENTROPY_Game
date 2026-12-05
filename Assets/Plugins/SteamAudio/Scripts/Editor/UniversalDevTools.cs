@@ -97,11 +97,14 @@ public class UniversalDevTools : EditorWindow
         //ensure that we have a player reference
         if (player != null)
         {
+            //Debug.Log("Player reference found: " + player.name, player);
+
             // editor scripts cannot directly reference runtime scripts
             //therefore we must use proper namespace to handle the component dynamically
             // note: we need to ensure that we are looking in the children of the player reference
             // as stated above, "player" is a reference to the container. ZeroGravity.cs is a component of its child, not itself
             Component playerScript = null;
+
             //This is a reference to the fps display counter
             Component fpsCounter = null;
             //array of all components of the player container
@@ -109,6 +112,7 @@ public class UniversalDevTools : EditorWindow
             //look for the ZeroGravity.cs component in the children
             foreach(Component comp in allComponents)
             {
+                //Debug.Log("looking for player component)");
                 //if the name of the component is "ZeroGravity"
                 if (comp != null && comp.GetType().Name == "ZeroGravity")
                 {
@@ -179,14 +183,16 @@ public class UniversalDevTools : EditorWindow
     {
         // Store a reference based n a call searching for "Player" component in scene
         // this is intensive, however only performs when player is null. So only happens once on scene load. 
-        GameObject foundPlayer = GameObject.Find("Player");
-
-        if (foundPlayer != null)
+        foreach (GameObject tagged in GameObject.FindGameObjectsWithTag("Player"))
         {
-            //if we found a player
-            //store it as our player for the GUI 
-            player = foundPlayer;
-            return;
+            foreach (Component c in tagged.GetComponentsInParent<Component>(true))
+            {
+                if (c != null && c.GetType().Name == "ZeroGravity")
+                {
+                    player = c.gameObject;
+                    return;
+                }
+            }
         }
     }
 
