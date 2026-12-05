@@ -1938,19 +1938,28 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         }
         */
 
-        //this method copied from PickupScript
-        if (context.started && potentialWall != null && uiManager.CanPushOffNow)
-        {
-            isChargingPush = true;
-            pushChargeStartTime = Time.time;
-            uiManager.pushChargeBar.enabled = true;
-        } else if (context.canceled)
+        if (!uiManager.pushBillboardObject.activeSelf)
         {
             isChargingPush = false;
             uiManager.pushChargeBar.enabled = false;
+            return;
+        }
+
+        //this method copied from PickupScript
+        if (context.started && potentialWall != null && uiManager.CanPushOffNow && uiManager.pushBillboardObject.activeSelf)
+        {//if we just pressed space, there is a valid potential wall, the uimanager says its ok to push, and the push ui object is active...
+            isChargingPush = true; //we are now charging a push
+            pushChargeStartTime = Time.time; //set the timestamp to compare off of later
+            uiManager.pushChargeBar.enabled = true; //make the charge bar ui object visible
+        } else if (context.canceled && uiManager.pushBillboardObject.activeSelf)
+        {// if we just released space and the push ui object is active...
+            isChargingPush = false; //we are no longer charging a push
+            uiManager.pushChargeBar.enabled = false; //we dont want the charge bar to be visible anymore
             float heldTime = Mathf.Clamp(Time.time - pushChargeStartTime, 0f, maxPushChargeTime);
-            float chargeRatio = heldTime / maxPushChargeTime;
-            propelOffWallThrust = Mathf.Lerp(minPushForce, maxPushForce, chargeRatio);
+            //the amount of time held is the amount of game time that has passed minus the timestamp from when we pressed space
+            //that amount of time held is capped by how the set maxpushchargetime and must be at least 0
+            float chargeRatio = heldTime / maxPushChargeTime; 
+            propelOffWallThrust = Mathf.Lerp(minPushForce, maxPushForce, chargeRatio); 
             PropelOffWall();
         }
 

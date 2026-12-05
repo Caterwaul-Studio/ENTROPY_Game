@@ -43,7 +43,8 @@ public class PlayerUIManager : MonoBehaviour
     [SerializeField]
     private GameObject billboardPrefab;
     private GameObject billboardObject;
-    private GameObject pushBillboardObject;
+
+    public GameObject pushBillboardObject;
 
     public bool interactBillboardObjectInScene;
 
