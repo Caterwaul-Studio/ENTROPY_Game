@@ -95,6 +95,9 @@ public class Lvl2IntroSequenceEvents : Event
     [SerializeField] private GeistCutsceneRoute hallAppearRoute;
     private bool hallAppearPlayed;
 
+    [Header("Audio stuff")]
+    [SerializeField] public AudioSource source;
+    [SerializeField] public AudioClip explosionClip;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected override void Start()
@@ -182,6 +185,7 @@ public class Lvl2IntroSequenceEvents : Event
 
             //start rumbling of the walls
             StartCoroutine(ShakeWalls(wallsArray, wallOrigins, wallShakeCurve, wallShakeDuration, wallShakeMagnitude, wallShakeFrequency));
+            source.PlayOneShot(explosionClip);
 
             //floating objects spill out of cubbys
             SetCubbyDoorStaticState(false, cubbyDoors);
