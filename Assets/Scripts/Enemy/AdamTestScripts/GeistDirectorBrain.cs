@@ -62,6 +62,7 @@ public class GeistDirectorBrain : MonoBehaviour
 
     [Header("Phasing")]
     [SerializeField] private List<Waypoint> phasingWaypoints = new List<Waypoint>();
+    [SerializeField] private float phasingSpeedMultiplier = 2f;
 
     [Header("Movement")]
     [SerializeField] public float moveSpeed = 4.5f;
@@ -1047,6 +1048,11 @@ public class GeistDirectorBrain : MonoBehaviour
         PathTarget = target.transform;
     }
 
+    public bool IsPhasingWaypoint (Waypoint wp)
+    {
+        return wp != null && phasingWaypoints.Contains(wp);
+    }
+
     #endregion
 
     #region Navigation (ported from ComplexEnemyAI)
@@ -1062,7 +1068,10 @@ public class GeistDirectorBrain : MonoBehaviour
         Waypoint target = Path.Peek();
         Vector3 targetPos = target.transform.position;
 
-        transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
+        // speed up while heading to a phasing waypoint
+        float speed = IsPhasingWaypoint(target) ? moveSpeed * phasingSpeedMultiplier : moveSpeed;
+
+        transform.position = Vector3.MoveTowards(transform.position, targetPos, speed * Time.deltaTime);
 
         Vector3 dir = targetPos - transform.position;
         if(dir.sqrMagnitude > 0.001f)
