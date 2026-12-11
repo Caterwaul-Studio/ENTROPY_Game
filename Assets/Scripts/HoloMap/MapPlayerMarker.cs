@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class MapPlayerMarker : MonoBehaviour
 {
@@ -43,7 +44,7 @@ public class MapPlayerMarker : MonoBehaviour
         if (Time.unscaledTime - lookingSince < WarnAfter) return;
 
         warned = true;
-        if (level == null) Debug.LogWarning($"[HoloMap] The player ball is hidden: no MapLevel found in a loaded scene named '{levelScene}'. Add one to the level root (Map Builder) and save the scene.", this);
+        if (level == null) Debug.LogWarning($"[HoloMap] The player ball is hidden: no MapLevel found in any loaded scene. Add one to the level root (Map Builder) and save the scene.", this);
         if (player == null) Debug.LogWarning("[HoloMap] The player ball is hidden: no ZeroGravity player found.", this);
     }
 
@@ -52,12 +53,17 @@ public class MapPlayerMarker : MonoBehaviour
         transform.localPosition = levelRoot.InverseTransformPoint(playerTransform.position);
     }
 
+    // The scene the map was baked from first, then the active scene's level, then any level
     public static MapLevel FindLevel(string sceneName)
     {
+        MapLevel active = null;
+        MapLevel any = null;
         foreach (MapLevel candidate in FindObjectsByType<MapLevel>(FindObjectsSortMode.None))
         {
             if (candidate.gameObject.scene.name == sceneName) return candidate;
+            if (candidate.gameObject.scene == SceneManager.GetActiveScene()) active = candidate;
+            if (any == null) any = candidate;
         }
-        return null;
+        return active != null ? active : any;
     }
 }
