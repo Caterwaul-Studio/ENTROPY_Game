@@ -9,6 +9,7 @@ public class PlayerAudio : MonoBehaviour
 
     [Header("Audio Parent (for organizing instances)")]
     public Transform audioContainer;
+    public Transform allAudioContainer;
 
     [Header("Wall Bounce SFX")]
     public AudioClip softBounce;
@@ -24,9 +25,11 @@ public class PlayerAudio : MonoBehaviour
     public AudioClip kickOffWall;
 
     public AudioMixerGroup playerGroup;
+    public SoundOfInterest soundOfInterest;
 
     public void PlaySoftBounce(Vector3 position)
     {
+        GeistTelemetry.PlayerAction(ActionType.Bounce, true);
         PlayBounceSoundAtPosition(softBounce, position, 0.3f);
     }
 
@@ -63,7 +66,7 @@ public class PlayerAudio : MonoBehaviour
     public void PlayKickOffWall(Vector3 position)
     {
         if (kickOffWall == null) return;
-        
+        GeistTelemetry.PlayerAction(ActionType.KickWall, true);
         PlayBounceSoundAtPosition(kickOffWall, position, 0.5f);
     }
 
@@ -76,6 +79,12 @@ public class PlayerAudio : MonoBehaviour
 
         GameObject audioObj = Instantiate(audioSourcePrefab, position, Quaternion.identity, audioContainer);
         AudioSource newSource = audioObj.GetComponent<AudioSource>();
+        //add the sound of interest componenet to the audioObj for Geist checks
+        // Reuse one if the prefab already has it, otherwise add it
+        SoundOfInterest sound = audioObj.GetComponent<SoundOfInterest>();
+        if (sound == null)
+            sound = audioObj.AddComponent<SoundOfInterest>();
+
         if (newSource == null) return;
 
         newSource.clip = clip;

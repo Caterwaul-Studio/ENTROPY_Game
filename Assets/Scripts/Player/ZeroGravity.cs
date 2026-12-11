@@ -8,12 +8,14 @@ using UnityEngine;
 using UnityEngine.Animations.Rigging;
 using UnityEngine.InputSystem;
 using UnityEngine.ProBuilder;
+using UnityEngine.ProBuilder.MeshOperations;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UnityEngine.Rendering.DebugUI.Table;
 
 public class ZeroGravity : MonoBehaviour, ISaveable
 {
+
     #region Inspector Variables
     [Header("== Player Elements ==")]
     [SerializeField]
@@ -22,6 +24,8 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     private CapsuleCollider boundingSphere;
     [SerializeField]
     public Camera cam;
+
+
 
     //look sensitivity
     [SerializeField]
@@ -97,6 +101,17 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     private float prevRotZ = 0f;
     [SerializeField]
     private float bounceAcc = 1f;
+    //keeping this private unserialized because it shouldnt be editable, no reason for it to be.
+    private bool hasStartedMovingOnBar = false;
+    [SerializeField]
+    private float barMinTravelSpeed = 0.45f;
+    [SerializeField]
+    private float barMaxTravelSpeed = 0.6f;
+    [SerializeField]
+    private bool propelling = false;
+    [SerializeField]
+    private float barLocalTravelSpeed = 0.45f;
+
 
     [Header("Audio")]
     public BarAudioHandler barAudioHandler;
@@ -147,7 +162,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     [SerializeField]
     private float grabDrag = .99f;
     [SerializeField]
-    private float pullDrag = .95f;
+    private float pullDrag = .45f;
     [SerializeField]
     private float pullToBarMod = 1f;
     [SerializeField]
@@ -224,6 +239,17 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     public bool hasPropelled = false;
     public bool hasRolled = false;
 
+    [SerializeField]
+    private bool isChargingPush = false;
+    [SerializeField]
+    private float pushChargeStartTime;
+    [SerializeField]
+    private float maxPushChargeTime = 1f;
+    [SerializeField]
+    private float minPushForce = 0.01f;
+    [SerializeField]
+    private float maxPushForce = 1f;
+
     // Track if the movement keys were released
     private bool movementKeysReleased;
 
@@ -251,6 +277,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     private Vector3 kinematicVelocity;
     public float throwDecay = 3.0f; // How fast you slow down in space
     public bool IsBeingThrown => kinematicVelocity.magnitude > 0.1f;
+    public bool IsThrown { get; private set; }
 
 
 
@@ -261,6 +288,8 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     [Header("== Temporary Variables for HotFixes ==")]
     bool openedLevel2 = false;
+
+    public float LastThrownTime { get; private set; } = -999f;
     #endregion 
 
     #region Properties
@@ -268,6 +297,8 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     //this property allows showTutorialMessages to be assigned outside of the script. Needed for the tutorial mission
 
     #region devToolsProperties
+    public bool PLayerHealthSet { get; set; } = false;
+
     public bool GodMode { get; set; } = false;
 
     private bool playerFreeMoveNoClip = false;
@@ -478,10 +509,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     private void Awake()
     {
-        //set the player health
-        playerHealth = 3;
-        //make sure there are no stims in teh plaeyr inventory
-        numStims = 0;
+        //health and stims set by events
         rb.useGravity = false;
         //hard code isKinematic is false to ensure the No-Clip logic works and doesn't force the player into kinematic when they shouldn't be
         rb.isKinematic = false;
@@ -555,6 +583,27 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     #region Update Methods
     void FixedUpdate()
     {
+
+        bool isThrusting = Mathf.Abs(thrust1D) > 0.1f;
+        bool isStrafing = Mathf.Abs(strafe1D) > 0.1f;
+        bool isElevating = Mathf.Abs(upandDown1D) > 0.1f;
+        if (isThrusting || isStrafing || isElevating)
+        {
+            if (barLocalTravelSpeed < barMaxTravelSpeed)
+            {
+                barLocalTravelSpeed += Time.deltaTime * 0.3f;
+            }
+        } else //if (!isThrusting && !isStrafing && !isElevating)
+        {
+            barLocalTravelSpeed = barMinTravelSpeed;
+        }
+
+        if (!isThrusting && !isStrafing && !isElevating)
+            propelling = false;
+
+
+        //Debug.Log(barLocalTravelSpeed);
+
         if (isBeingGrabbed)
         {
             return; // skip all other movement
@@ -604,8 +653,11 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     }
 
     void Update()
-    {
-        RotateCam();
+    { //we have decided that moving the camera while the wrist monitor is being looked at is bad
+        if (!wristMonitor.IsActive) //the wristmonitor is active when its being looked at, so dont rotate the camera while its active.
+        {
+            RotateCam();
+        }
 
         if (canMove && !tutorialMode && !InCutscene)
         {
@@ -624,6 +676,12 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             canPushOff = false;
             canGrab = false;
         }
+
+        if (isChargingPush)
+        {
+            uiManager.pushChargeBar.fillAmount = (Time.time - pushChargeStartTime) / maxPushChargeTime;
+        }
+
     }
     #endregion
 
@@ -635,7 +693,6 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
         float rotateAngleX = rotationHoriz * sensitivityX;
         float rotateAngleY = -rotationVert * sensitivityY;
-
         // Horizontal and vertical rotation
         cam.transform.Rotate(Vector3.up, rotateAngleX * Time.deltaTime);
         cam.transform.Rotate(Vector3.right, rotateAngleY * Time.deltaTime);
@@ -646,7 +703,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         // Apply roll rotation (Z-axis)
         if (canRoll)
         {
-            //determine the friction of teh roll depending on if the player is grabbing a bar or not
+            //determine the friction of the roll depending on if the player is grabbing a bar or not
             //if the player is grabbing a bar
             if (isGrabbing)
             {
@@ -795,10 +852,10 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         // Up and Down leverage upandDown1D
         moveDirection += cam.transform.up * upandDown1D;
 
+
         // directly set the position based on the moveDirection we calculated
         transform.position += moveDirection.normalized * NoClipMoveSpeed * Time.fixedDeltaTime;
     }
-
     #endregion
 
     #region Zero-Gravity Methods
@@ -848,7 +905,9 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         if (isGrabbing && bar != null)
         {
             PropelOffBar();
-            Swing(bar.transform);
+            //Swing(bar.transform);
+
+            OldSwing(bar.transform);
             uiManager.UpdateGrabberPosition(bar);
         }
     }
@@ -864,6 +923,10 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     public void GrabBar()
     {
+        barLocalTravelSpeed = barMinTravelSpeed;
+
+        StartCoroutine(PullDragTimer(1.5f));
+
         //Put lines 962-954 in if statement to only call if bar is ACTUALLY being grabbed
 
         //isGrabbing = true;
@@ -911,6 +974,10 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         //Debug.Log(rb.linearVelocity.magnitude);
     }
 
+
+    //DEPRECTED
+    //This method is a variant of the swing method which is no longer in use
+    /*
     public void NewSwing(Transform bar)
     {
         if(isGrabbing && bar != null)
@@ -925,7 +992,11 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             }
         }
     }
+    */
 
+    //DEPRECATED
+    //This method is a variant of the pull to bar method which is no longer in use.
+    /*
     public void NewPullToBar(float multiplier, Transform bar)
     {
         //Debug.Log(bar.gameObject.name);
@@ -990,12 +1061,17 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
         //Debug.Log("linear velocity: " + rb.linearVelocity.magnitude);
     }
+    */
 
+    //DEPRECATED
+    //This method is a variant of the swing method which is no longer in use
+    /*
     /// <summary>
     /// This method is created to allow player to swing on the bars, similar to a grappling hook feature found in other games
     /// It creates a sringjoint between the player and the bar the length of the players arm
     /// </summary>
     /// <param name="bar"></param>
+    /// 
     private void Swing(Transform bar)
     {
         if (isGrabbing && bar != null)
@@ -1040,7 +1116,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
                 //pull to the bar
                 if (!useManualPullIn || isPullingIn)
                 {
-                    PullToBar(pullToBarMod, bar);
+                    //PullToBar(pullToBarMod, bar);
                 }
 
                 return;
@@ -1054,6 +1130,97 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             //ensure that the player will bounce off the wall
             DetectBarrierAndBounce();
         }
+    }
+    */
+
+    //Old swing written originally by Thomas Roman, edited later by others
+    private void OldSwing(Transform bar)
+    {
+
+        if (isGrabbing && bar != null)
+        {
+            //The following code up until the STOP comment is written by Thomas Roman and is the implementation for the pendulum swing math.
+            swingPoint = currentGrabPosition;
+            float distanceFromPoint = Vector3.Distance(cam.transform.position, swingPoint);
+            Vector3 directionToRung = (swingPoint - cam.transform.position).normalized;
+            float closeUpAngleAdjustment = math.remap(distanceFromPoint, 0, grabRange, 5, 0);
+
+            if (Mathf.Abs(Vector3.Angle(directionToRung, cam.transform.forward)) < 15f + closeUpAngleAdjustment)
+            {
+                if (!useManualPullIn)
+                {
+                    SwingCoolDown(bar);
+                }
+            }
+
+
+            if (distanceFromPoint > grabRange)
+            {
+                Vector3 tension = Vector3.Project(rb.linearVelocity, directionToRung);
+
+                if (tension.magnitude < 2f)
+                {
+                    transform.position = swingPoint + -directionToRung * grabRange;
+
+                    rb.linearVelocity -= tension;
+                } else
+                {
+                    rb.linearVelocity -= tension.normalized * 2f;
+                    ReleaseBar();
+                    return;
+                }
+            }
+            //STOP
+
+            //ensure that the player isn't alr swinging on another bar
+            if (this.gameObject.GetComponent<SpringJoint>() == null)
+            {
+                //joint setup
+                joint = this.gameObject.AddComponent<SpringJoint>();
+                joint.autoConfigureConnectedAnchor = false;
+                joint.connectedAnchor = swingPoint;
+
+
+                //disable the collision with bar when grabbing
+                joint.enableCollision = false;
+
+                //ensure the max and min distances are set properly
+                if (!useManualPullIn)
+                {
+                    joint.maxDistance = grabRange;
+                    joint.minDistance = minGrabRange;
+                }
+                else
+                {
+                    joint.maxDistance = 1.0f;
+                    joint.minDistance = 0.5f;
+                }
+
+            }
+
+
+            //tweak these values for the spring for better pendulum values
+            joint.spring = jointSpringForce; //higher pull and push of the spring
+            joint.damper = jointDamperForce;
+            joint.massScale = jointMassScale;
+
+            //if the player is not swinging introduce pull drag
+            if (!swinging && !hasStartedMovingOnBar)
+            {
+                rb.linearVelocity *= pullDrag;
+                // if the player is not moving too fast to pull in, then pull to the bar
+                if ((!useManualPullIn || isPullingIn) && rb.linearVelocity.magnitude < 2f)
+                {
+                    PullToBar(distanceFromPoint / 10f, bar);
+                }
+
+                return;
+            }
+
+            DetectBarrierAndBounce();
+        }
+
+
     }
 
     /// <summary>
@@ -1112,7 +1279,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
                     // then I will add the grab offset to the target
                     target += grabOffset;
                     //if the position of the player and the target are about equal
-                    if (Vector3.Distance(rb.transform.position, target) < .1f)
+                    if (Vector3.Distance(rb.transform.position, target) < 0.03f)
                     {
                         //Debug.Log("They are touching :)");
                         rb.linearVelocity = Vector3.zero;
@@ -1142,6 +1309,10 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         //confirm I have just grabbed a bar
         if (isGrabbing && justGrabbed && !prevJustGrabbed)
         {
+            //DEPRECATED
+            //The system for having multiple variations of the cool down depending on speed has been deprecated, one constant speed is now used instead.
+
+            /*
             //Debug.Log("Linear velocity: " + rb.linearVelocity.magnitude);
             //create time stamps based on how fast the player is moving
             //if the player is moving at the dangerous speed
@@ -1164,7 +1335,10 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             else if(rb.linearVelocity.magnitude < zeroGWalkSpeed)
             {
                 grabSwingTimeStamp = Time.time + swingCoolDownFastest;
-            }
+            }*/
+
+            grabSwingTimeStamp = Time.time + swingCoolDownFastest;
+            //grabSwingTimeStamp = Time.time + swingCoolDownSlowest;
             //set the prev just grabbed bool to confirm we do this once 
             prevJustGrabbed = justGrabbed;
         }
@@ -1251,7 +1425,12 @@ public class ZeroGravity : MonoBehaviour, ISaveable
     /// </summary>
     private void PropelOffWall()
     {
-        if (rb.linearVelocity.magnitude <= pushSpeed && canPushOff && !uiManager.BarInRaycast && !uiManager.BarInPeripheral)
+        if (isGrabbing)
+        {
+            ReleaseBar();
+        }
+
+        if (rb.linearVelocity.magnitude <= pushSpeed && canPushOff && !uiManager.BarInRaycast /*&& !uiManager.BarInPeripheral*/)
         {
             //create a vector for the new velocity
             Vector3 propelDirection = Vector3.zero;
@@ -1289,51 +1468,111 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             //check if no movement buttons are currently being pressed
             bool isThrusting = Mathf.Abs(thrust1D) > 0.1f;
             bool isStrafing = Mathf.Abs(strafe1D) > 0.1f;
+            bool isElevating = Mathf.Abs(upandDown1D) > 0.01f;
+            float distanceAway = Vector3.Distance(transform.position, currentGrabPosition);
 
-            if (movementKeysReleased && (isThrusting || isStrafing))
+
+            if (movementKeysReleased && (isThrusting || isStrafing || isElevating))
             {
+                propelling = true;
                 //initialize a vector 3 for the propel direction
                 hasPropelled = true;
                 Vector3 propelDirection = Vector3.zero;
 
-                //set the player velocity to half to ensure the momentum doesn't influence the propel
-                rb.linearVelocity *= 0.5f;
+                //(DEPRECATED) set the player velocity to half to ensure the momentum doesn't influence the propel
+                //rb.linearVelocity *= 0.5f;
+
+
+                //Check if the player is pressing an input key of some kind
+                if (isThrusting || isStrafing || isElevating)
+                {
+                    if (hasStartedMovingOnBar)//If the palyer has started moving on the bar, we are assuming that we are in the midst of a pulldragtimer coroutine
+                        StopCoroutine(PullDragTimer(1.5f)); //we need to stop this coroutine before we call it again
+                    //if the player has started moving on the bar, start the pull drag coroutine.
+                    StartCoroutine(PullDragTimer(1.5f));
+                }
+
 
                 //if W or S are pressed
                 if (isThrusting)
                 {
-                    //release the bar and calculate the vector to propel based on the forward look
-                    ReleaseBar();
+                    //(DEPRECATED) release the bar and calculate the vector to propel based on the forward look
+                    //ReleaseBar();
+
+                    //this new method of propelling assumes a constant change in speed not a single setting of the speed and does not release from the bar.
                     propelDirection += cam.transform.forward * thrust1D * propelThrust;
                     //Debug.Log("Propelled forward or back");
                 }
                 //if A or D are pressed
-                else if (isStrafing)
+                if (isStrafing)
                 {
-                    //release the bar and calculate the vector to propel based on the right look
-                    ReleaseBar();
+                    //(DEPRECATED) release the bar and calculate the vector to propel based on the forward look
+                    //ReleaseBar();
+
+                    //this new method of propelling assumes a constant change in speed not a single setting of the speed and does not release from the bar.
                     propelDirection += cam.transform.right * strafe1D * propelThrust;
                     //Debug.Log("Propelled right or left");
                 }
+                if (isElevating)
+                {
+                    //(DEPRECATED) release the bar and calculate the vector to propel based on the forward look
+                    //ReleaseBar();
+
+                    //this new method of propelling assumes a constant change in speed not a single setting of the speed and does not release from the bar.
+                    propelDirection += cam.transform.up * upandDown1D * propelThrust;
+                }
+
                 //add the propel force to the rigid body
                 rb.linearVelocity *= .5f;
-                rb.AddForce(propelDirection * initialVelocityMagnitude, ForceMode.VelocityChange);
 
-                // Set the flag to false since keys are now pressed
-                movementKeysReleased = false;
+
+                //This line of code is actually applying the force to the player to move them based on the previously calculated direction and local travel speed.
+                //There are other currently deprecated lines of code which if reinstated would introduce a seperate minimum speed.
+
+                //if (distanceAway  > 0.45)
+                    rb.AddForce(propelDirection * initialVelocityMagnitude * barLocalTravelSpeed, ForceMode.VelocityChange);
+                //else
+                //    rb.AddForce(propelDirection * initialVelocityMagnitude * barMinTravelSpeed * barLocalTravelSpeed, ForceMode.VelocityChange);
+                //alt value for distance away hardcoded for now but will be changed
+
+                    // Set the flag to false since keys are now pressed
+                    //movementKeysReleased = false;
+
+
+                //Debug.Log(distanceAway);
+                //Debug.Log(GrabRange);
+
+                //This new method of propelling releases the bar once the player has moved outside of the grab range from the grabbed bar.
+                if (distanceAway > GrabRange)
+                {
+                    ReleaseBar();
+                    movementKeysReleased = false;
+                }
             }
             // Update the flag if no movement keys are pressed
-            else if (!isThrusting && !isStrafing)
+            else if (!isThrusting && !isStrafing && !isElevating)
             {
                 movementKeysReleased = true;
+                //we want to be able to bounce off walls when swinging but not when moving on the bar, so this happens on this check as well.
+                DetectBarrierAndBounce();
             }
         }
+
     }
+
+
+    private IEnumerator PullDragTimer(float waitTime)
+    {
+        //the hasstartedmovingonbar variable affects the pulldrag function which pulls the player towards the bar
+        hasStartedMovingOnBar = true;
+        yield return new WaitForSeconds(waitTime);
+        hasStartedMovingOnBar = false;
+    }
+
 
     #endregion
 
-    #region Collision Detection and Health Handling
-
+        #region Collision Detection and Health Handling
 
     private void DetectBarrierAndBounce()
     {
@@ -1346,9 +1585,13 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             if (isGrabbing && rb.linearVelocity.magnitude < zeroGWalkSpeed)
             {
                 //ignore bouncing
-                return;
+                //return;
+                //lol ignore the ignore
             }
         }
+
+        if (IsGrabbing && propelling)
+            return;
 
         //Debug.Log(hitColliders.Length);
 
@@ -1692,11 +1935,38 @@ public class ZeroGravity : MonoBehaviour, ISaveable
             }
         }
         
-        if (context.performed && potentialWall != null && uiManager.CanPushOffNow)
+        /*if (context.performed && potentialWall != null && uiManager.CanPushOffNow)
         {
             //Debug.Log("space pressed");
             PropelOffWall();
         }
+        */
+
+        if (!uiManager.pushBillboardObject.activeSelf)
+        {
+            isChargingPush = false;
+            uiManager.pushChargeBar.enabled = false;
+            return;
+        }
+
+        //this method copied from PickupScript
+        if (context.started && potentialWall != null && uiManager.CanPushOffNow && uiManager.pushBillboardObject.activeSelf)
+        {//if we just pressed space, there is a valid potential wall, the uimanager says its ok to push, and the push ui object is active...
+            isChargingPush = true; //we are now charging a push
+            pushChargeStartTime = Time.time; //set the timestamp to compare off of later
+            uiManager.pushChargeBar.enabled = true; //make the charge bar ui object visible
+        } else if (context.canceled && uiManager.pushBillboardObject.activeSelf)
+        {// if we just released space and the push ui object is active...
+            isChargingPush = false; //we are no longer charging a push
+            uiManager.pushChargeBar.enabled = false; //we dont want the charge bar to be visible anymore
+            float heldTime = Mathf.Clamp(Time.time - pushChargeStartTime, 0f, maxPushChargeTime);
+            //the amount of time held is the amount of game time that has passed minus the timestamp from when we pressed space
+            //that amount of time held is capped by how the set maxpushchargetime and must be at least 0
+            float chargeRatio = heldTime / maxPushChargeTime; 
+            propelOffWallThrust = Mathf.Lerp(minPushForce, maxPushForce, chargeRatio); 
+            PropelOffWall();
+        }
+
     }
     public void OnRoll(InputAction.CallbackContext context)
     {
@@ -1735,11 +2005,13 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
     public void GetThrown(Vector3 direction, float force)
     {
+        LastThrownTime = Time.time;
         StartCoroutine(ThrownRoutine(direction.normalized * force));
     }
 
     private IEnumerator ThrownRoutine(Vector3 impulse)
     {
+        IsThrown = true;
         // rb may already be kinematic from the grab lock Eensure it's off for physics
         rb.isKinematic = false;
         boundingSphere.enabled = true;
@@ -1759,6 +2031,7 @@ public class ZeroGravity : MonoBehaviour, ISaveable
 
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+        IsThrown = false;
     }
 
     #endregion
@@ -1856,5 +2129,4 @@ public class ZeroGravity : MonoBehaviour, ISaveable
         GlobalSaveManager.SaveTextToFile(path, fileName, json);
     }
     #endregion
-
 }
