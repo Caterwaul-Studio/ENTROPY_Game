@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem.Utilities;
@@ -331,6 +332,31 @@ public class Event : MonoBehaviour
         }
     }
 
+    //Takes an array of lights and materials, enabling or disabling the light components and material emissives. These should be off in the scene itself
+    public void enableLights(Light[] lights, Material[] mats, bool state) {
+        //On
+        if (state == true) {
+            foreach (Light light in lights) {
+                light.enabled = true;
+            }
+
+            foreach (Material mat in mats) {
+                mat.EnableKeyword("_EMISSION");
+            }
+        }
+
+        //Off
+        if (state == false) {
+            foreach (Light light in lights) {
+                light.enabled = false;
+            }
+
+            foreach (Material mat in mats) {
+                mat.DisableKeyword("_EMISSION");
+            }
+        }
+    }
+
     public static float TargetIntensity(float[] intensities, int i)
     {
         return(intensities != null && i < intensities.Length) ? intensities[i] : 0.0f;
@@ -571,6 +597,89 @@ public class Event : MonoBehaviour
         spawner.Cutscene.Play(route, onFinished);
         return true;
     }
-#endregion
-}
+    #endregion
 
+#region Fire Instantiation    
+    /* This method can be used to instantiate a fire if you you know an explicit position and rotation you want it at. Otherwise, this is
+       a basis any method of more complex fire instantiation can repeatedly call */
+    //Instantiates a fire prefab based on position and rotation passed in. Pass in the .transform of a parent object so the fire is grouped
+    public virtual Object InstantiateFire(Vector3 position, Quaternion rotation, Transform parent) {
+        //Assigns the fire node from the resources folder. This cannot be done outside the method, otherwise it is null
+        GameObject fire = (GameObject)Resources.Load<Object>("Prefabs/FireNode");
+
+        //Instantiate with values
+        GameObject newFire = Instantiate(fire, position, rotation, parent);
+        //Add fire to the parent's list of fire nodes
+        parent.GetComponent<FireScript>().myFireNodes.Add(newFire);
+
+        return null;
+    }
+
+    //If you are making your own fire spawning method, include this seeding method:
+
+    /*
+        Outside of the loop:
+        
+        //Creates a seed for each fire spawn, utilized to spawn them at different times
+        float[] fireSeeds = new float[count];
+        for (int i = 0; i < count; i++) fireSeeds[i] = Random.Range(0.1f, 0.5f);
+
+
+        Inside the loop:
+        
+        //Waits to instantiate the fire based on this instance's generated seed
+        await Awaitable.WaitForSecondsAsync(fireSeeds[i]);
+
+                                                                                        */
+
+    /* Using a point in space provided to it (centerPos), creates points along the circumference of a circle by rotating said point in space
+       and applies a random variation to it (range) to prevent uniformity. Performs this as many times as required by the call (fireCount) 
+       and instantiates a fire at a point parented to the centerPos (spawnPos). SpawnPos is placed away from the centerPos to create its radius,
+       and rotating centerPos rotates spawnPos on that radius, giving a point along the circumference. RotMod can be used to not start from zero 
+       on iterating through points on the circumference, but normally you can set it to zero. */
+    public async void InstantiateFireInCircumference(
+        GameObject centerPos, GameObject spawnPos, int fireCount, 
+        float rotMod, float range, GameObject fireParent) {
+
+        //Count for the for loop is determined by fireCount passed in
+        int count = fireCount;
+        //The step or distance traveled along the circumference is based upon how many fires are being created
+        float step = (360f / count);
+
+        //Creates a seed for each fire spawn, utilized to spawn them at different times
+        float[] fireSeeds = new float[count];
+        for (int i = 0; i < count; i++) fireSeeds[i] = Random.Range(0.1f, 0.5f);
+
+        //Loops through the logic for each fire to be instantiated
+        for (int i = 0; i < count; i++) {
+            /* Creates a variation of the step along the circumference by getting:
+                - The current iteration of the loop multiplied by the step
+                - A random range, positive or negative, based on the range passed into the method
+                - The rotation modification, which changes whether the iteration starts at 0 or not */
+            float variation = i * step + Random.Range(-range, range) + rotMod;
+
+            //Rotates centerPos on the z axis using the variation generated
+            centerPos.transform.localRotation = Quaternion.Euler(
+                centerPos.transform.localEulerAngles.x,
+                centerPos.transform.localEulerAngles.y,
+                variation
+            );
+
+            //Inverts the rotation of centerPos for instantiating the fire in the right direction
+            Quaternion flippedRot = Quaternion.Euler(
+                centerPos.transform.eulerAngles.x,
+                centerPos.transform.eulerAngles.y,
+                centerPos.transform.eulerAngles.z - 180f
+            );
+
+            //Waits to instantiate the fire based on this instance's generated seed
+            await Awaitable.WaitForSecondsAsync(fireSeeds[i]);
+
+            //Calls instatiateFire with the generated variables
+            InstantiateFire(spawnPos.transform.position, flippedRot, fireParent.transform);
+        }
+    }
+
+    #endregion
+
+}
