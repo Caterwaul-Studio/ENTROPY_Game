@@ -249,6 +249,12 @@ public class Lvl2IntroSequenceEvents : Event
     #region Geist spooks
     public void TriggerGeistHallRun()
     {
+        if (geistSpawner == null)
+            geistSpawner = FindFirstObjectByType<SpawnGeistBehavior>(FindObjectsInactive.Include);
+
+        Debug.Log($"HallRun: spawner={(geistSpawner != null ? geistSpawner.name : "NONE")}, " +
+                  $"cutscene={geistSpawner != null && geistSpawner.Cutscene != null}", this);
+
         TriggerGeistCutscene(ref hallRunPlayed, geistSpawner, hallRunRoute);
     }
 

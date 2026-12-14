@@ -24,6 +24,8 @@ public class SpawnGeistBehavior : MonoBehaviour
     [SerializeField] private Transform PhasingRouteGroup;
     [SerializeField] private Waypoint startingWaypoint;
 
+    [SerializeField] int mode = 0; //0=timer, 1=trigger, 2=active at start
+
     public GameObject SpawnedGeist { get; private set; }
     public BehaviorGraphAgent GeistAgent { get; private set; }
     public GeistDirectorBrain GeistBrain { get; private set; }
@@ -35,30 +37,36 @@ public class SpawnGeistBehavior : MonoBehaviour
     void Start()
     {
         if (persistant == null)
-        {
             persistant = FindFirstObjectByType<PersistantManager>();
-            useSpawnTimer = persistant.GeistAlrSpawned;
-        }
+
+        if (persistant != null && persistant.GeistAlrSpawned)
+            mode = 0; // timer
 
         Debug.Log("GeistSpawner start");
         //always exists from the start of the level, but dormant
         SpawnDormantGeist();
 
-        if (useSpawnTimer)
-        {
-            geistSpawnWait = StartCountdown(waitTimer);
-            StartCoroutine(geistSpawnWait);
-        }
-        else
-        {
-            if (trigger == null)
-                trigger = FindFirstObjectByType<SpawnGeistTrigger>();
+        //switch state to awake between timer, trigger, or active at start
+        switch(mode){
+            case 0: //timer
+                geistSpawnWait = StartCountdown(waitTimer);
+                StartCoroutine(geistSpawnWait);
+                break;
+            case 1: //trigger
+                if (trigger == null)
+                    trigger = FindFirstObjectByType<SpawnGeistTrigger>();
 
-            if (trigger != null && !trigger.triggerEntered)
-            {
-                trigger.OnGeistTriggerEnter += HandleGeistTriggerEnter;
+                if (trigger != null && !trigger.triggerEntered)
+                {
+                    trigger.OnGeistTriggerEnter += HandleGeistTriggerEnter;
+                }
+                useSpawnTimer = false;
+                break;
+            case 2: //dormant but active at start
+                useSpawnTimer = false;
+                SpawnedGeist.SetActive(true);
+                break;
             }
-        }
     }
 
     private void OnDestroy()

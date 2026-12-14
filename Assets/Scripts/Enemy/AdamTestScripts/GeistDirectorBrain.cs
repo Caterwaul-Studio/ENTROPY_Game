@@ -298,6 +298,8 @@ public class GeistDirectorBrain : MonoBehaviour
     {
         ActiveCutsceneRoute = route;
         cutsceneCallback = onFinished;
+        bool ok = geist.SetVariableValue(modeVariableName, GeistEnums.CutsceneMode);
+        Debug.Log($"[Cutscene] '{route.label}' mode set: {ok}, agent on: {geist.gameObject.name}", geist);
         SetMode(GeistEnums.CutsceneMode);
     }
 

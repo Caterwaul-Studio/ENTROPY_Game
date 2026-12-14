@@ -554,6 +554,7 @@ MonoBehaviour:
   LevelWaypointGroup: {fileID: 478266725}
   PhasingRouteGroup: {fileID: 1637975146}
   startingWaypoint: {fileID: 0}
+  mode: 2
 --- !u!1 &10085822
 GameObject:
   m_ObjectHideFlags: 0
@@ -32653,7 +32654,7 @@ MonoBehaviour:
   triggeredEvent:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1730848362}
         m_TargetAssemblyTypeName: Lvl2IntroSequenceEvents, Assembly-CSharp
         m_MethodName: TriggerPowerRestored
         m_Mode: 1
@@ -47534,7 +47535,7 @@ MonoBehaviour:
   triggeredEvent:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1730848362}
         m_TargetAssemblyTypeName: Lvl2IntroSequenceEvents, Assembly-CSharp
         m_MethodName: TriggerGeistAppear
         m_Mode: 1
@@ -90743,7 +90744,7 @@ MonoBehaviour:
   triggeredEvent:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1730848362}
         m_TargetAssemblyTypeName: Lvl2IntroSequenceEvents, Assembly-CSharp
         m_MethodName: TriggerGeistHallRun
         m_Mode: 1
@@ -221390,7 +221391,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2115380060
 Transform:
   m_ObjectHideFlags: 0
@@ -250064,7 +250065,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2091472185929899664, guid: 3499a74879796f448b5db76eb7a136df, type: 3}
+    - {fileID: 1882116742109661544, guid: 3499a74879796f448b5db76eb7a136df, type: 3}
+    - {fileID: 3231838905878534130, guid: 3499a74879796f448b5db76eb7a136df, type: 3}
+    - {fileID: 8810983413234448911, guid: 3499a74879796f448b5db76eb7a136df, type: 3}
+    - {fileID: 4167452693340048845, guid: 3499a74879796f448b5db76eb7a136df, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3499a74879796f448b5db76eb7a136df, type: 3}

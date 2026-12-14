@@ -56,7 +56,7 @@ public class SoundOfInterest : MonoBehaviour
             }
             else
             {
-                Debug.Log("GeistDirctor not found in the scene.");
+                Debug.Log("GeistDirector not found in the scene.");
             }
         }
         if(geistDirector != null && geist != null)
