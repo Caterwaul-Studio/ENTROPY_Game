@@ -88,11 +88,11 @@ public class Lvl2IntroSequenceEvents : Event
 
     [Header("Geist Cutscene")]
     //Geist and Animator
-    [SerializeField] private SpawnGeist geistSpawner;
-    [SerializeField] private GeistCutsceneRoute hallRunRoute;
+    [SerializeField] private SpawnGeistBehavior geistSpawner;
+    [SerializeField] private GeistsCutsceneRoute hallRunRoute;
     private bool hallRunPlayed;
 
-    [SerializeField] private GeistCutsceneRoute hallAppearRoute;
+    [SerializeField] private GeistsCutsceneRoute hallAppearRoute;
     private bool hallAppearPlayed;
 
 

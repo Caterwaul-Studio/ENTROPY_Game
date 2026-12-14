@@ -580,14 +580,14 @@ public class Event : MonoBehaviour
 
 #region Geist
     //This is overidable if you want to do other effects, unique logic for your Geist cutscene
-    public virtual void TriggerGeistCutscene(ref bool hasPlayed, SpawnGeist spawner, GeistCutsceneRoute route)
+    public virtual void TriggerGeistCutscene(ref bool hasPlayed, SpawnGeistBehavior spawner, GeistsCutsceneRoute route)
     {
         if (hasPlayed) return;
         if (PlayGeistRoute(spawner, route)) hasPlayed = true; ;
     }
 
     //run the Geist route you have created for your cutscene
-    public bool PlayGeistRoute(SpawnGeist spawner, GeistCutsceneRoute route, System.Action onFinished = null)
+    public bool PlayGeistRoute(SpawnGeistBehavior spawner, GeistsCutsceneRoute route, System.Action onFinished = null)
     {
         if (spawner == null || spawner.Cutscene == null)
         {
