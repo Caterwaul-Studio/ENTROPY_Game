@@ -114,6 +114,7 @@ public class GeistDirectorBrain : MonoBehaviour
 
     [Header("Grab")]
     [SerializeField] private float forceLookDuration = 0.5f;
+    private Vector3 grabOffset;
 
     [Header("Grab Trigger")]
     [SerializeField] private LayerMask wallLayer;          // copy from the old EnemyStateMachine
@@ -148,7 +149,7 @@ public class GeistDirectorBrain : MonoBehaviour
             InitializeNavigation(wayPointGroup.GetComponentsInChildren<Waypoint>(), startingWaypoint, false);
         lastKnownMarker = new GameObject("LastKnownPLayerMarker").transform;
         soundMarker = new GameObject("SoundOfInterestMarker").transform;
-        persistantManager = FindFirstObjectByType<PersistantManager>();
+        persistantManager = PersistantManager.Instance;
         if(persistantManager != null)
         {
             playerAudio = persistantManager.GetComponentInChildren<PlayerAudio>();
@@ -233,6 +234,12 @@ public class GeistDirectorBrain : MonoBehaviour
             bool within = PlayerWithinChaseDistance();
             if (playerWithinChaseDistance.Value != within) playerWithinChaseDistance.Value = within;
         }
+    }
+
+    void LateUpdate()
+    {
+        if (IsGrabbingPlayer && player != null)
+            player.transform.position = grabPlayerPos.transform.TransformPoint(grabOffset);
     }
 
     #region Setup (called by SpawnGeistBehavior)
@@ -631,7 +638,7 @@ public class GeistDirectorBrain : MonoBehaviour
     // Ported from EnemyStateMachine.LockPlayerInputs
     public void LockPlayerInputs()
     {
-        player.transform.SetParent(grabPlayerPos.transform, true);
+        grabOffset = grabPlayerPos.transform.InverseTransformPoint(player.transform.position);
 
         persistantManager.PlayerUIManager.HideInteractables();
         persistantManager.PlayerUIManager.HideGrabber();
@@ -686,17 +693,26 @@ public class GeistDirectorBrain : MonoBehaviour
 
     private void HandlePlayerContact(GameObject other)
     {
+        if (GlobalSaveManager.lastCheckpointSelected)
+        {
+            player.transform.SetParent(persistantManager.PlayerParent.transform, true);
+            player.IsBeingGrabbed = false;
+            player.RB.isKinematic = false;
+            return;
+        }
+
         // the collider can be on a child of the player, so check the hierarchy as well as the tag
         if (!other.CompareTag("Player") && other.GetComponentInParent<ZeroGravity>() == null) return;
 
         if (IsGrabbingPlayer) return;
         if (Time.time < nextGrabTime) return;
 
-        // phasing through a wall: back out of the grab
+        // phasing through a wall back out of the grab
         if (IsInsideWall())
         {
             Debug.Log("Geist Phasing while trying to Grab");
             BounceAwayFromGeist();
+            geistAtInterestPt.Value = true;
             return;
         }
 
@@ -817,12 +833,12 @@ public class GeistDirectorBrain : MonoBehaviour
     {
         if (player == null) return;
 
+        player.transform.SetParent(persistantManager.PlayerParent.transform, true);
         player.IsBeingGrabbed = false;
         player.RB.isKinematic = false;
 
         if (!player.IsDead)
         {
-            player.transform.SetParent(persistantManager.PlayerParent.transform, true);
             player.IsDead = true;
             GeistTelemetry.Outcome(OutcomeType.Killed);
         }

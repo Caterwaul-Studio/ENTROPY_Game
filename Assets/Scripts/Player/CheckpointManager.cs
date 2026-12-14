@@ -116,6 +116,13 @@ public class CheckpointManager : MonoBehaviour, ISaveable
         //GameObject newPersistentObj = Instantiate(persistentPrefab, Vector3.zero, Quaternion.identity);
 
         playerZeroG = PersistantManager.Instance.Player;
+        playerZeroG.IsDead = false;
+        playerZeroG.IsBeingGrabbed = false;
+        playerZeroG.RB.isKinematic = false;
+        playerZeroG.CanMove = true;
+        playerZeroG.CanGrab = true;
+        playerZeroG.canPushOff = true;
+
         playerCam = playerZeroG.GetComponentInChildren<Camera>();
         playerZeroG.PlayerCutSceneHandler(false);
 
