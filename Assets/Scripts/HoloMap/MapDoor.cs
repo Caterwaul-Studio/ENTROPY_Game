@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum MapDoorState { Working = 0, Broken = 1, Locked = 2 }
+public enum MapDoorState { Working = 0, Broken = 1, Locked = 2, Unpowered = 3 }
 
 public class MapDoor : MonoBehaviour
 {

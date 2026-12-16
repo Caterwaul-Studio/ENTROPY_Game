@@ -121,6 +121,7 @@ public class ElectricalZoneManager : Event, PowerObject
     }
     public void SetPowerState (PowerObject.PowerStates powerState) {
         currentPowerState = powerState;
+        MapSectors.SetPowered(gameObject.name, powerState == PowerObject.PowerStates.Powered);
         if (lights != null)
         {
             StartCoroutine(SetLights(powerState));

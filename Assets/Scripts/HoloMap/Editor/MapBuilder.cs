@@ -33,7 +33,7 @@ public static class MapBuilder
     const string SeeThroughLineShader = "Entropy/HoloMap Lines XRay";
 
     // Raise MapVersion to rebuild every map, WireVersion to remake every line mesh
-    const int MapVersion = 25;
+    const int MapVersion = 26;
 
     static readonly Color PlayerColor = new Color(0.3f, 1f, 0.45f, 0.95f);
 
@@ -42,8 +42,9 @@ public static class MapBuilder
         new Color(0.35f, 0.85f, 1f, 0.6f),
         new Color(0.9f, 0.74f, 0.14f, 0.75f),
         new Color(0.9f, 0.2f, 0.16f, 0.75f),
+        new Color(1f, 1f, 1f, 0.9f),
     };
-    static readonly float[] DoorFillAlphas = { 0.06f, 0.12f, 0.12f };
+    static readonly float[] DoorFillAlphas = { 0.06f, 0.12f, 0.12f, 0.15f };
 
     // Door parts smaller than this share of the door are left out
     const float DoorPartShare = 0.25f;
@@ -884,6 +885,7 @@ public static class MapBuilder
             doorColors.working = GetDoorMaterials(MapDoorState.Working);
             doorColors.broken = GetDoorMaterials(MapDoorState.Broken);
             doorColors.locked = GetDoorMaterials(MapDoorState.Locked);
+            doorColors.unpowered = GetDoorMaterials(MapDoorState.Unpowered);
             doorColors.levelScene = levelName;
             doorColors.depthDimming = scan.depthDimming;
 
@@ -896,7 +898,8 @@ public static class MapBuilder
                     : placement.kind == MapEntryKind.Icon ? icons
                     : rooms;
                 GameObject node = CreateNode(placement, group);
-                if (placement.sector != "") GetList(sectorParts, placement.sector).AddRange(node.GetComponentsInChildren<Renderer>(true));
+                // Doors stay bright so a white unpowered door still stands out
+                if (placement.sector != "" && placement.kind != MapEntryKind.Door) GetList(sectorParts, placement.sector).AddRange(node.GetComponentsInChildren<Renderer>(true));
             }
             if (scan.labels.Count > 0)
             {

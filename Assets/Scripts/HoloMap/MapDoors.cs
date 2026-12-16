@@ -8,6 +8,7 @@ public class MapDoors : MonoBehaviour
     public Material[] working = new Material[0];
     public Material[] broken = new Material[0];
     public Material[] locked = new Material[0];
+    public Material[] unpowered = new Material[0];
     [Range(0f, 1f)] public float depthDimming = 0.9f;
     public bool debugLogging;
     public string levelScene = "";
@@ -127,8 +128,15 @@ public class MapDoors : MonoBehaviour
         }
     }
 
+    // A door without power can't open, whatever state it's in
+    public static MapDoorState GetState(DoorScript door)
+    {
+        return door.CurrentPowerState == PowerObject.PowerStates.Unpowered ? MapDoorState.Unpowered : GetState(door.DoorState);
+    }
+
     public Material[] GetMaterials(MapDoorState state)
     {
+        if (state == MapDoorState.Unpowered && unpowered.Length > 0) return unpowered;
         return state == MapDoorState.Locked ? locked : state == MapDoorState.Broken ? broken : working;
     }
 
@@ -186,7 +194,7 @@ public class MapDoors : MonoBehaviour
         {
             if (mapDoor.index < 0 || mapDoor.index >= doors.Length || doors[mapDoor.index] == null) continue;
 
-            MapDoorState state = GetState(doors[mapDoor.index].DoorState);
+            MapDoorState state = GetState(doors[mapDoor.index]);
             if (state != mapDoor.state) mapDoor.Show(state, GetMaterials(state));
         }
     }
