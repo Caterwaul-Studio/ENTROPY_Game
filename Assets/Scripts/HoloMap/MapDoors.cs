@@ -56,11 +56,13 @@ public class MapDoors : MonoBehaviour
         Transform map = transform.parent != null ? transform.parent : transform;
         if (mapCorners == null) mapCorners = MeasureCorners(map);
 
-        Matrix4x4 toView = camera.worldToCameraMatrix * map.localToWorldMatrix;
+        // Straight-line distance from the eye, so turning the head doesn't change which doors show through
+        Matrix4x4 toWorld = map.localToWorldMatrix;
+        Vector3 eye = camera.transform.position;
         float near = float.MaxValue, far = float.MinValue;
         foreach (Vector3 corner in mapCorners)
         {
-            float depth = -toView.MultiplyPoint3x4(corner).z;
+            float depth = Vector3.Distance(eye, toWorld.MultiplyPoint3x4(corner));
             near = Mathf.Min(near, depth);
             far = Mathf.Max(far, depth);
         }

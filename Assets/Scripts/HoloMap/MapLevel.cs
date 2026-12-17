@@ -64,6 +64,6 @@ public class MapLevel : MonoBehaviour
     public float playerMarkerSize = 1f;
     [Range(0f, 1f)] public float depthDimming = 0.9f;
     [HideInInspector] public List<SectorEntry> sectors = new List<SectorEntry>();
-    [Range(0f, 1f)] public float unpoweredBrightness = 0.25f;
-    [Range(0f, 1f)] public float unpoweredSaturation = 0.2f;
+    [Range(0f, 1f)] public float unpoweredBrightness = 0.4f;
+    public Color unpoweredColor = new Color(0.75f, 0.85f, 0.9f);
 }

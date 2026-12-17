@@ -17,6 +17,7 @@ public class MapSectors : MonoBehaviour
         public TMP_Text[] labels = new TMP_Text[0];
         [NonSerialized] public float shown = -1f;
         [NonSerialized] public float progress = 1f;
+        [NonSerialized] public float glow;
         [NonSerialized] public bool wasPowered = true;
         [NonSerialized] public float noiseSeed;
     }
@@ -24,14 +25,18 @@ public class MapSectors : MonoBehaviour
     public Sector[] sectors = new Sector[0];
 
     [Header("Unpowered Look")]
-    [Range(0f, 1f)] public float unpoweredBrightness = 0.25f;
-    [Range(0f, 1f)] public float unpoweredSaturation = 0.2f;
+    [Range(0f, 1f)] public float unpoweredBrightness = 0.4f;
+    public Color unpoweredColor = new Color(0.75f, 0.85f, 0.9f);
 
     [Header("Switching (s)")]
     public float switchOnTime = 0.8f;
     public float switchOffTime = 0.3f;
 
-    [Header("Flicker")]
+    [Header("Power On Glow")]
+    [Range(0f, 1f)] public float glowStrength = 0.3f;
+    public float glowReleaseTime = 0.8f;
+
+    [Header("Power Off Flicker")]
     [Range(0f, 1f)] public float flickerStrength = 0.8f;
     public float flickerSpeed = 14f;
 
@@ -111,18 +116,34 @@ public class MapSectors : MonoBehaviour
             if (!started)
             {
                 sector.progress = target;
+                sector.glow = 0f;
             }
             else
             {
                 float time = sector.powered ? switchOnTime : switchOffTime;
+                bool rising = sector.powered && sector.progress < 1f;
                 sector.progress = Mathf.MoveTowards(sector.progress, target, time > 0f ? deltaTime / time : 1f);
+
+                if (!sector.powered) sector.glow = 0f;
+                else if (rising && sector.progress >= 1f) sector.glow = 1f;
+                else if (!rising) sector.glow = Mathf.MoveTowards(sector.glow, 0f, glowReleaseTime > 0f ? deltaTime / glowReleaseTime : 1f);
             }
 
             float p = sector.progress;
             float eased = p * p * (3f - 2f * p);
-            float noise = Mathf.PerlinNoise(Time.time * flickerSpeed, sector.noiseSeed);
-            float dip = flickerStrength * Mathf.Sin(p * Mathf.PI) * noise * noise * 1.6f;
-            Show(sector, Mathf.Clamp01(eased * (1f - dip)));
+            if (sector.powered)
+            {
+                // Eases up past full brightness, then settles back down
+                float g = sector.glow;
+                float settle = g * g * (3f - 2f * g);
+                Show(sector, p < 1f ? eased * (1f + glowStrength) : 1f + glowStrength * settle);
+            }
+            else
+            {
+                float noise = Mathf.PerlinNoise(Time.time * flickerSpeed, sector.noiseSeed);
+                float dip = flickerStrength * Mathf.Sin(p * Mathf.PI) * noise * noise * 1.6f;
+                Show(sector, Mathf.Clamp01(eased * (1f - dip)));
+            }
         }
         started = true;
     }
@@ -134,12 +155,12 @@ public class MapSectors : MonoBehaviour
 
         foreach (Renderer part in sector.parts)
         {
-            if (part != null) MapPartValues.SetPower(part, power, unpoweredBrightness, unpoweredSaturation);
+            if (part != null) MapPartValues.SetPower(part, power, unpoweredBrightness, unpoweredColor);
         }
         if (labelGroup == null) return;
         foreach (TMP_Text label in sector.labels)
         {
-            if (label != null) labelGroup.SetPower(label, power, unpoweredBrightness, unpoweredSaturation);
+            if (label != null) labelGroup.SetPower(label, power, unpoweredBrightness, unpoweredColor);
         }
     }
 }

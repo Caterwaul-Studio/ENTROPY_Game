@@ -5,7 +5,7 @@ public static class MapPartValues
     public static readonly int FadeId = Shader.PropertyToID("_Fade");
     public static readonly int PowerId = Shader.PropertyToID("_Power");
     public static readonly int UnpoweredBrightnessId = Shader.PropertyToID("_UnpoweredBrightness");
-    public static readonly int UnpoweredSaturationId = Shader.PropertyToID("_UnpoweredSaturation");
+    public static readonly int UnpoweredColorId = Shader.PropertyToID("_UnpoweredColor");
 
     // Unity can't create this while loading a class
     private static MaterialPropertyBlock block;
@@ -17,12 +17,12 @@ public static class MapPartValues
         Write(part);
     }
 
-    public static void SetPower(Renderer part, float power, float unpoweredBrightness, float unpoweredSaturation)
+    public static void SetPower(Renderer part, float power, float unpoweredBrightness, Color unpoweredColor)
     {
         Read(part);
         block.SetFloat(PowerId, power);
         block.SetFloat(UnpoweredBrightnessId, unpoweredBrightness);
-        block.SetFloat(UnpoweredSaturationId, unpoweredSaturation);
+        block.SetColor(UnpoweredColorId, unpoweredColor);
         Write(part);
     }
 
@@ -40,6 +40,6 @@ public static class MapPartValues
 
     private static bool IsFull(int id)
     {
-        return !block.HasFloat(id) || block.GetFloat(id) >= 1f;
+        return !block.HasFloat(id) || Mathf.Approximately(block.GetFloat(id), 1f);
     }
 }

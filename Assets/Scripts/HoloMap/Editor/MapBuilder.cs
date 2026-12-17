@@ -41,10 +41,10 @@ public static class MapBuilder
     {
         new Color(0.35f, 0.85f, 1f, 0.6f),
         new Color(0.9f, 0.74f, 0.14f, 0.75f),
-        new Color(0.9f, 0.2f, 0.16f, 0.75f),
-        new Color(1f, 1f, 1f, 0.9f),
+        new Color(0.3f, 0.7f, 0.8f, 0.25f),
+        new Color(1f, 1f, 1f, 1f),
     };
-    static readonly float[] DoorFillAlphas = { 0.06f, 0.12f, 0.12f, 0.15f };
+    static readonly float[] DoorFillAlphas = { 0.06f, 0.12f, 0.03f, 0.08f };
 
     // Door parts smaller than this share of the door are left out
     const float DoorPartShare = 0.25f;
@@ -137,7 +137,7 @@ public static class MapBuilder
         public float playerMarkerSize;
         public float depthDimming;
         public float unpoweredBrightness;
-        public float unpoweredSaturation;
+        public Color unpoweredColor;
 
         public List<string> sectorNames = new List<string>();
         public List<string> unsectored = new List<string>();
@@ -846,7 +846,7 @@ public static class MapBuilder
             text.Append($",{placement.box.center:F3},{placement.box.size:F3}");
             text.Append($",{placement.wireKey},{placement.index},{placement.active},{placement.doorState},{placement.panelPath},{placement.sector}");
         }
-        text.Append($"|S,{GetKeyText(scan.unpoweredBrightness)},{GetKeyText(scan.unpoweredSaturation)}");
+        text.Append($"|S,{GetKeyText(scan.unpoweredBrightness)},{GetKeyText(scan.unpoweredColor.r)},{GetKeyText(scan.unpoweredColor.g)},{GetKeyText(scan.unpoweredColor.b)}");
         foreach (string sector in scan.sectorNames) text.Append($",{sector.Length}:{sector}");
 
         text.Append($"|P,{GetKeyText(scan.playerMarkerSize)}");
@@ -943,7 +943,7 @@ public static class MapBuilder
 
         var script = root.AddComponent<MapSectors>();
         script.unpoweredBrightness = scan.unpoweredBrightness;
-        script.unpoweredSaturation = scan.unpoweredSaturation;
+        script.unpoweredColor = scan.unpoweredColor;
         script.sectors = scan.sectorNames.Select(name => new MapSectors.Sector
         {
             name = name,
@@ -965,7 +965,7 @@ public static class MapBuilder
     static void AssignSectors(MapLevel level, ScanResult result)
     {
         result.unpoweredBrightness = level.unpoweredBrightness;
-        result.unpoweredSaturation = level.unpoweredSaturation;
+        result.unpoweredColor = level.unpoweredColor;
         foreach (MapLevel.SectorEntry sector in level.sectors)
         {
             string name = GetSectorName(sector);
@@ -1275,7 +1275,14 @@ public static class MapBuilder
     {
         Color color = DoorColors[(int)state];
 
-        Material lines = GetMaterial($"{DoorFolder}/MapDoorLines {state}.mat", SeeThroughLineShader, created => created.SetColor("_Color", color));
+        bool unpowered = state == MapDoorState.Unpowered;
+        Material lines = GetMaterial($"{DoorFolder}/MapDoorLines {state}.mat", SeeThroughLineShader, created =>
+        {
+            created.SetColor("_Color", color);
+            if (unpowered) created.SetFloat(DepthDimmedProperty, 0f);
+            created.SetFloat("_XRayShare", 0.6f);
+            if (unpowered) created.SetFloat("_XRayStrength", 0.7f);
+        });
         return new[]
         {
             KeepQueue(KeepShader(lines, SeeThroughLineShader), RoomLinesQueue),

@@ -15,8 +15,8 @@ Shader "Entropy/HoloMap Faces"
 
         // Set by the map's sectors through each part's property block: 1 powered, 0 unpowered, and how unpowered looks
         [HideInInspector] _Power ("Power", Range(0, 1)) = 1
-        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.25
-        [HideInInspector] _UnpoweredSaturation ("Unpowered Saturation", Range(0, 1)) = 0.2
+        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.4
+        [HideInInspector] _UnpoweredColor ("Unpowered Color", Color) = (0.75, 0.85, 0.9, 1)
         [HideInInspector] _ZWrite ("Depth Write", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
 
@@ -66,15 +66,20 @@ Shader "Entropy/HoloMap Faces"
                 float _DepthDimmed;
                 float _Power;
                 float _UnpoweredBrightness;
-                float _UnpoweredSaturation;
+                half4 _UnpoweredColor;
             CBUFFER_END
 
             // An unpowered sector is drawn dim and greyed out
             half4 PowerLook(half4 color)
             {
-                half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
-                color.rgb = lerp(grey.xxx, color.rgb, lerp(_UnpoweredSaturation, 1, _Power));
-                color.a *= lerp(_UnpoweredBrightness, 1, _Power);
+                half power = saturate(_Power);
+                color.rgb = lerp(_UnpoweredColor.rgb, color.rgb, power);
+                color.a *= lerp(_UnpoweredBrightness, 1, power);
+
+                // Above 1 is the glow when power comes back
+                half glow = 1 + max(_Power - 1, 0);
+                color.rgb *= glow;
+                color.a = saturate(color.a * glow);
                 return color;
             }
 
@@ -104,6 +109,7 @@ Shader "Entropy/HoloMap Faces"
             {
                 float4 positionCS : SV_POSITION;
                 float depth : TEXCOORD0;
+                float eyeDistance : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -115,6 +121,7 @@ Shader "Entropy/HoloMap Faces"
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.depth = -TransformWorldToView(positionWS).z;
+                output.eyeDistance = length(TransformWorldToView(positionWS));
                 return output;
             }
 
@@ -122,7 +129,7 @@ Shader "Entropy/HoloMap Faces"
             {
                 NearCut(input.depth, input.positionCS);
                 half4 color = PowerLook(_Color);
-                color.a *= _Fade * DepthDim(input.depth);
+                color.a *= _Fade * DepthDim(input.eyeDistance);
                 return color;
             }
             ENDHLSL

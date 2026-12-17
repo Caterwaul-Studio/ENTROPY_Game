@@ -28,8 +28,8 @@ Shader "Entropy/HoloMap Lines XRay"
 
         // Set by the map's sectors through each part's property block: 1 powered, 0 unpowered, and how unpowered looks
         [HideInInspector] _Power ("Power", Range(0, 1)) = 1
-        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.25
-        [HideInInspector] _UnpoweredSaturation ("Unpowered Saturation", Range(0, 1)) = 0.2
+        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.4
+        [HideInInspector] _UnpoweredColor ("Unpowered Color", Color) = (0.75, 0.85, 0.9, 1)
     }
 
     HLSLINCLUDE
@@ -50,15 +50,20 @@ Shader "Entropy/HoloMap Lines XRay"
         float _DepthDimmed;
         float _Power;
         float _UnpoweredBrightness;
-        float _UnpoweredSaturation;
+        half4 _UnpoweredColor;
     CBUFFER_END
 
     // An unpowered sector is drawn dim and greyed out
     half4 PowerLook(half4 color)
     {
-        half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
-        color.rgb = lerp(grey.xxx, color.rgb, lerp(_UnpoweredSaturation, 1, _Power));
-        color.a *= lerp(_UnpoweredBrightness, 1, _Power);
+        half power = saturate(_Power);
+        color.rgb = lerp(_UnpoweredColor.rgb, color.rgb, power);
+        color.a *= lerp(_UnpoweredBrightness, 1, power);
+
+        // Above 1 is the glow when power comes back
+        half glow = 1 + max(_Power - 1, 0);
+        color.rgb *= glow;
+        color.a = saturate(color.a * glow);
         return color;
     }
 
@@ -94,6 +99,7 @@ Shader "Entropy/HoloMap Lines XRay"
     {
         float4 positionCS : SV_POSITION;
         float depth : TEXCOORD0;
+        float eyeDistance : TEXCOORD1;
         UNITY_VERTEX_OUTPUT_STEREO
     };
 
@@ -106,6 +112,7 @@ Shader "Entropy/HoloMap Lines XRay"
         // Lifted toward the camera like the other map lines, so they sit on top of their own faces
         float3 positionWS = TransformObjectToWorld(input.positionOS);
         float depth = -TransformWorldToView(positionWS).z;
+        output.eyeDistance = length(TransformWorldToView(positionWS));
         positionWS += GetWorldSpaceNormalizeViewDir(positionWS) * depth * _Lift;
 
         output.positionCS = TransformWorldToHClip(positionWS);
@@ -117,7 +124,7 @@ Shader "Entropy/HoloMap Lines XRay"
     {
         NearCut(input.depth, input.positionCS);
         half4 color = PowerLook(_Color);
-        color.a *= DistanceFade(input.depth) * DepthDim(input.depth);
+        color.a *= DistanceFade(input.eyeDistance) * DepthDim(input.eyeDistance);
         return color;
     }
 
@@ -126,7 +133,7 @@ Shader "Entropy/HoloMap Lines XRay"
         NearCut(input.depth, input.positionCS);
         float range = (_HoloMapFar - _HoloMapNear) * _XRayShare;
         if (range <= 0 && _HoloMapWristView < 0.5) discard;
-        float fade = 1 - saturate((input.depth - _HoloMapNear) / max(range, 0.001));
+        float fade = 1 - saturate((input.eyeDistance - _HoloMapNear) / max(range, 0.001));
 
         // Only when the camera is close to the map
         float closeness = 1 - saturate((_HoloMapNear - _SeeThroughNear) / max(_SeeThroughFar - _SeeThroughNear, 0.001));
@@ -135,7 +142,7 @@ Shader "Entropy/HoloMap Lines XRay"
         fade = lerp(fade, 1, _HoloMapWristView);
         closeness = lerp(closeness, 1, _HoloMapWristView);
         half4 color = PowerLook(_Color);
-        color.a *= fade * closeness * _XRayStrength * DistanceFade(input.depth) * DepthDim(input.depth);
+        color.a *= fade * closeness * _XRayStrength * DistanceFade(input.eyeDistance) * DepthDim(input.eyeDistance);
         if (color.a <= 0.001) discard;
         return color;
     }

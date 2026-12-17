@@ -11,7 +11,7 @@ public partial class MapBuilderWindow
     static readonly GUIContent AddBoxLabel = new GUIContent("Add Box");
     static readonly GUIContent FindBoxLabel = new GUIContent("Find");
     static readonly GUIContent UnpoweredBrightnessLabel = new GUIContent("Unpowered Brightness");
-    static readonly GUIContent UnpoweredSaturationLabel = new GUIContent("Unpowered Color");
+    static readonly GUIContent UnpoweredColorLabel = new GUIContent("Unpowered Color");
     static readonly GUIContent ShowSectorsLabel = new GUIContent("Show Sectors");
 
     static readonly Vector3 NewBoxSize = new Vector3(10f, 4f, 10f);
@@ -37,12 +37,12 @@ public partial class MapBuilderWindow
 
         EditorGUI.BeginChangeCheck();
         float brightness = EditorGUILayout.Slider(UnpoweredBrightnessLabel, level.unpoweredBrightness, 0f, 1f);
-        float saturation = EditorGUILayout.Slider(UnpoweredSaturationLabel, level.unpoweredSaturation, 0f, 1f);
+        Color unpoweredColor = EditorGUILayout.ColorField(UnpoweredColorLabel, level.unpoweredColor, true, false, false);
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(level, "Change Unpowered Look");
             level.unpoweredBrightness = Mathf.Round(brightness * 20f) / 20f;
-            level.unpoweredSaturation = Mathf.Round(saturation * 20f) / 20f;
+            level.unpoweredColor = unpoweredColor;
             EditorUtility.SetDirty(level);
         }
 

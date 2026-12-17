@@ -13,7 +13,8 @@ public class MapFaceCamera : MonoBehaviour
     private float opacity = 1f;
 
     private float[] powerBrightness;
-    private float[] powerSaturation;
+    private float[] powerAmount;
+    private Color unpoweredColor;
     private Dictionary<TMP_Text, int> indexes;
 
     private void OnEnable()
@@ -57,16 +58,15 @@ public class MapFaceCamera : MonoBehaviour
     public void ApplyDepth(Camera camera, float near, float far, float dimming)
     {
         FindTexts();
-        Matrix4x4 toView = camera.worldToCameraMatrix;
+        Vector3 eye = camera.transform.position;
         for (int i = 0; i < texts.Length; i++)
         {
             TMP_Text text = texts[i];
             if (text == null) continue;
 
-            float depth = -toView.MultiplyPoint3x4(text.transform.position).z;
+            float depth = Vector3.Distance(eye, text.transform.position);
             Color color = baseColors[i];
-            float grey = color.r * 0.299f + color.g * 0.587f + color.b * 0.114f;
-            color = Color.Lerp(new Color(grey, grey, grey, color.a), color, powerSaturation[i]);
+            color = Color.Lerp(new Color(unpoweredColor.r, unpoweredColor.g, unpoweredColor.b, color.a), color, powerAmount[i]);
             color.a = baseColors[i].a * opacity * powerBrightness[i] * GetDepthBrightness(depth, near, far, dimming);
 
             Color shown = shownColors[i];
@@ -80,14 +80,15 @@ public class MapFaceCamera : MonoBehaviour
         }
     }
 
-    public void SetPower(TMP_Text label, float power, float unpoweredBrightness, float unpoweredSaturation)
+    public void SetPower(TMP_Text label, float power, float unpoweredBrightness, Color unpowered)
     {
         FindTexts();
+        unpoweredColor = unpowered;
         foreach (TMP_Text text in label.GetComponentsInChildren<TMP_Text>(true))
         {
             if (!indexes.TryGetValue(text, out int i)) continue;
             powerBrightness[i] = Mathf.Lerp(unpoweredBrightness, 1f, power);
-            powerSaturation[i] = Mathf.Lerp(unpoweredSaturation, 1f, power);
+            powerAmount[i] = Mathf.Clamp01(power);
         }
     }
 
@@ -99,14 +100,14 @@ public class MapFaceCamera : MonoBehaviour
         baseColors = new Color[texts.Length];
         shownColors = new Color[texts.Length];
         powerBrightness = new float[texts.Length];
-        powerSaturation = new float[texts.Length];
+        powerAmount = new float[texts.Length];
         indexes = new Dictionary<TMP_Text, int>();
         for (int i = 0; i < texts.Length; i++)
         {
             baseColors[i] = texts[i].color;
             shownColors[i] = baseColors[i];
             powerBrightness[i] = 1f;
-            powerSaturation[i] = 1f;
+            powerAmount[i] = 1f;
             indexes[texts[i]] = i;
         }
     }

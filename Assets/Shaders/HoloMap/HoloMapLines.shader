@@ -21,8 +21,8 @@ Shader "Entropy/HoloMap Lines"
 
         // Set by the map's sectors through each part's property block: 1 powered, 0 unpowered, and how unpowered looks
         [HideInInspector] _Power ("Power", Range(0, 1)) = 1
-        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.25
-        [HideInInspector] _UnpoweredSaturation ("Unpowered Saturation", Range(0, 1)) = 0.2
+        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.4
+        [HideInInspector] _UnpoweredColor ("Unpowered Color", Color) = (0.75, 0.85, 0.9, 1)
     }
 
     SubShader
@@ -62,15 +62,20 @@ Shader "Entropy/HoloMap Lines"
                 float _DepthDimmed;
                 float _Power;
                 float _UnpoweredBrightness;
-                float _UnpoweredSaturation;
+                half4 _UnpoweredColor;
             CBUFFER_END
 
             // An unpowered sector is drawn dim and greyed out
             half4 PowerLook(half4 color)
             {
-                half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
-                color.rgb = lerp(grey.xxx, color.rgb, lerp(_UnpoweredSaturation, 1, _Power));
-                color.a *= lerp(_UnpoweredBrightness, 1, _Power);
+                half power = saturate(_Power);
+                color.rgb = lerp(_UnpoweredColor.rgb, color.rgb, power);
+                color.a *= lerp(_UnpoweredBrightness, 1, power);
+
+                // Above 1 is the glow when power comes back
+                half glow = 1 + max(_Power - 1, 0);
+                color.rgb *= glow;
+                color.a = saturate(color.a * glow);
                 return color;
             }
 
@@ -100,6 +105,7 @@ Shader "Entropy/HoloMap Lines"
             {
                 float4 positionCS : SV_POSITION;
                 float depth : TEXCOORD0;
+                float eyeDistance : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -113,6 +119,7 @@ Shader "Entropy/HoloMap Lines"
                 // Lifting them toward the camera by a share of their distance keeps them on top at any map scale
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 float depth = -TransformWorldToView(positionWS).z;
+                output.eyeDistance = length(TransformWorldToView(positionWS));
                 positionWS += GetWorldSpaceNormalizeViewDir(positionWS) * depth * _Lift;
 
                 output.positionCS = TransformWorldToHClip(positionWS);
@@ -124,8 +131,8 @@ Shader "Entropy/HoloMap Lines"
             {
                 NearCut(input.depth, input.positionCS);
                 half4 color = PowerLook(_Color);
-                half distanceFade = lerp(1, _FarOpacity, saturate((input.depth - _FadeStart) / max(_FadeEnd - _FadeStart, 0.001)));
-                color.a *= _Fade * DepthDim(input.depth) * lerp(distanceFade, 1, _HoloMapWristView);
+                half distanceFade = lerp(1, _FarOpacity, saturate((input.eyeDistance - _FadeStart) / max(_FadeEnd - _FadeStart, 0.001)));
+                color.a *= _Fade * DepthDim(input.eyeDistance) * lerp(distanceFade, 1, _HoloMapWristView);
                 return color;
             }
             ENDHLSL
