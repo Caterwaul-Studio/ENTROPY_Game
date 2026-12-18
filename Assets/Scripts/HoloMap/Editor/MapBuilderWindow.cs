@@ -45,8 +45,6 @@ public partial class MapBuilderWindow : EditorWindow
     private bool overlayIsStale = true;
     private MapLevel overlayLevel;
     private List<MapBuilder.Placement> overlayPlacements = new List<MapBuilder.Placement>();
-    private readonly HashSet<Transform> pieces = new HashSet<Transform>();
-    private readonly HashSet<Transform> markerParts = new HashSet<Transform>();
     private Color roomOverlayColor, terminalOverlayColor;
     private readonly Color[] doorOverlayColors = new Color[3];
     private Material overlayMaterial;
@@ -65,8 +63,10 @@ public partial class MapBuilderWindow : EditorWindow
         SceneView.duringSceneGui += DrawOverlay;
         SceneView.duringSceneGui += OnLabelsSceneGUI;
         SceneView.duringSceneGui += OnSectorsSceneGUI;
-        EditorApplication.hierarchyChanged += OnLevelChanged;
+        ObjectChangeEvents.changesPublished += OnObjectsChanged;
+        EditorSceneManager.activeSceneChangedInEditMode += OnActiveSceneChanged;
         Undo.undoRedoPerformed += OnUndoRedo;
+        EditorApplication.playModeStateChanged += KeepPlayModeLook;
     }
 
     private void OnDisable()
@@ -76,8 +76,10 @@ public partial class MapBuilderWindow : EditorWindow
         SceneView.duringSceneGui -= DrawOverlay;
         SceneView.duringSceneGui -= OnLabelsSceneGUI;
         SceneView.duringSceneGui -= OnSectorsSceneGUI;
-        EditorApplication.hierarchyChanged -= OnLevelChanged;
+        ObjectChangeEvents.changesPublished -= OnObjectsChanged;
+        EditorSceneManager.activeSceneChangedInEditMode -= OnActiveSceneChanged;
         Undo.undoRedoPerformed -= OnUndoRedo;
+        EditorApplication.playModeStateChanged -= KeepPlayModeLook;
         SaveLibrary();
 
         if (overlayMaterial != null) DestroyImmediate(overlayMaterial);
@@ -98,6 +100,27 @@ public partial class MapBuilderWindow : EditorWindow
     private void SaveLibrary()
     {
         if (library != null) AssetDatabase.SaveAssetIfDirty(library);
+    }
+
+    // The window refreshes what its own MapLevel edits need, so those skip the slow rescan
+    private void OnObjectsChanged(ref ObjectChangeEventStream stream)
+    {
+        for (int i = 0; i < stream.length; i++)
+        {
+            if (stream.GetEventType(i) == ObjectChangeKind.ChangeGameObjectOrComponentProperties)
+            {
+                stream.GetChangeGameObjectOrComponentPropertiesEvent(i, out ChangeGameObjectOrComponentPropertiesEventArgs change);
+                Object changed = EditorUtility.InstanceIDToObject(change.instanceId);
+                if (changed != null && (changed == level || changed == overlayLevel)) continue;
+            }
+            OnLevelChanged();
+            return;
+        }
+    }
+
+    private void OnActiveSceneChanged(UnityEngine.SceneManagement.Scene from, UnityEngine.SceneManagement.Scene to)
+    {
+        OnLevelChanged();
     }
 
     private void OnLevelChanged()
@@ -846,15 +869,7 @@ public partial class MapBuilderWindow : EditorWindow
             ? MapBuilder.Collect(overlayLevel, library).placements
             : new List<MapBuilder.Placement>();
 
-        pieces.Clear();
-        markerParts.Clear();
-        foreach (MapBuilder.Placement placement in overlayPlacements)
-        {
-            if (placement.source == null) continue;
-            bool doorFrame = placement.source.TryGetComponent<DoorScript>(out _);
-            if (placement.kind == MapEntryKind.Room && !doorFrame) pieces.Add(placement.source);
-            else if (placement.kind != MapEntryKind.Room || doorFrame) markerParts.Add(placement.source);
-        }
+        pickShapesStale = true;
 
         roomOverlayColor = MapBuilder.GetLineColor(MapEntryKind.Room);
         terminalOverlayColor = MapBuilder.GetLineColor(MapEntryKind.Terminal);

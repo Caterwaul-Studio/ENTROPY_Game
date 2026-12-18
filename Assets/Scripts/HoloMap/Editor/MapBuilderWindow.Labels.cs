@@ -14,11 +14,16 @@ public partial class MapBuilderWindow
     static readonly int PlaceHint = "MapBuilderPlaceLabel".GetHashCode();
     static readonly int LabelTextHint = "MapBuilderLabelText".GetHashCode();
 
+    const float PickPixels = 10f;
+    const float PickTiePixels = 3f;
+
     // Just under Unity's 5px default, so label text beats box select
     const float LabelTextPickDistance = 4.9f;
     static readonly Color LabelShadowColor = new Color(0f, 0f, 0f, 0.8f);
     static readonly Color SceneLabelColor = new Color(0.85f, 0.95f, 1f, 1f);
     static readonly GUIContent LabelSizeLabel = new GUIContent("Label Size (m)");
+    static readonly GUIContent SmallLabelSizeLabel = new GUIContent("Small Label Size (m)");
+    static readonly GUIContent SmallLabel = new GUIContent("Small");
     static readonly GUIContent LabelColorLabel = new GUIContent("Label Color");
     static readonly GUIContent LabelFontLabel = new GUIContent("Label Font");
     static readonly GUIContent FindButton = new GUIContent("Find");
@@ -29,6 +34,16 @@ public partial class MapBuilderWindow
     private Transform hoverSource;
     private GUIStyle sceneLabelStyle;
     private readonly GUIContent sceneLabelContent = new GUIContent();
+
+    // The overlay's outlines in world space, for clicking map pieces
+    private struct PickShape
+    {
+        public Transform source;
+        public Vector3[] lines;
+        public Bounds bounds;
+    }
+    private readonly List<PickShape> pickShapes = new List<PickShape>();
+    private bool pickShapesStale = true;
 
     private void SetPlacing(bool placing)
     {
@@ -82,10 +97,12 @@ public partial class MapBuilderWindow
 
         EditorGUI.BeginChangeCheck();
         float size = EditorGUILayout.Slider(LabelSizeLabel, level.labelSize, MinLabelSize, MaxLabelSize);
+        float smallSize = EditorGUILayout.Slider(SmallLabelSizeLabel, level.smallLabelSize, MinLabelSize, MaxLabelSize);
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(level, "Change Label Size");
             level.labelSize = Mathf.Round(size * 10f) / 10f;
+            level.smallLabelSize = Mathf.Round(smallSize * 20f) / 20f;
             MarkLabelsChanged(level);
         }
 
@@ -108,7 +125,7 @@ public partial class MapBuilderWindow
 
         if (level.labels.Count == 0)
         {
-            EditorGUILayout.HelpBox("No labels yet. Press Place Labels, then click rooms in the Scene view.", MessageType.None);
+            EditorGUILayout.HelpBox("No labels yet. Press Place Labels, then click a map piece or door in the Scene view.", MessageType.None);
             return;
         }
 
@@ -163,6 +180,14 @@ public partial class MapBuilderWindow
             {
                 Undo.RecordObject(level, "Rename Map Label");
                 label.text = text;
+                MarkLabelsChanged(level);
+            }
+
+            bool small = GUILayout.Toggle(label.small, SmallLabel, EditorStyles.miniButton, GUILayout.Width(44));
+            if (small != label.small)
+            {
+                Undo.RecordObject(level, "Change Label Size");
+                label.small = small;
                 MarkLabelsChanged(level);
             }
 
@@ -226,31 +251,130 @@ public partial class MapBuilderWindow
         return selectedLabel;
     }
 
-    private Transform PickPiece(Vector2 mouse)
+    private void RefreshPickShapes()
     {
-        GameObject picked = HandleUtility.PickGameObject(mouse, false);
-        return IsOnTerminal(picked) ? null : FindHolder(picked, pieces);
-    }
-
-    private bool IsOnTerminal(GameObject picked)
-    {
-        return FindHolder(picked, markerParts) != null;
-    }
-
-    private static Transform FindHolder(GameObject picked, HashSet<Transform> holders)
-    {
-        for (Transform t = picked != null ? picked.transform : null; t != null; t = t.parent)
+        pickShapesStale = false;
+        pickShapes.Clear();
+        foreach (MapBuilder.Placement placement in overlayPlacements)
         {
-            if (holders.Contains(t)) return t;
+            if (placement.source == null || !placement.active) continue;
+
+            List<Vector3> local = placement.proxy != null ? GetBoxLines(GetProxyBounds(placement.proxy))
+                : placement.wires.Count > 0 ? MapBuilder.GetWireLines(placement)
+                : MapBuilder.HasShape(placement.kind) ? GetBoxLines(placement.box)
+                : null;
+            if (local == null || local.Count < 2) continue;
+
+            Matrix4x4 world = placement.source.localToWorldMatrix;
+            var lines = new Vector3[local.Count];
+            for (int i = 0; i < lines.Length; i++) lines[i] = world.MultiplyPoint3x4(local[i]);
+            var bounds = new Bounds(lines[0], Vector3.zero);
+            foreach (Vector3 point in lines) bounds.Encapsulate(point);
+            pickShapes.Add(new PickShape { source = placement.source, lines = lines, bounds = bounds });
         }
-        return null;
     }
 
-    private void PlaceLabel(Vector2 mouse, bool exactSpot)
+    private static Bounds GetProxyBounds(GameObject proxy)
     {
-        if (IsOnTerminal(HandleUtility.PickGameObject(mouse, false))) return;
+        Bounds bounds = default;
+        bool any = false;
+        foreach (MeshFilter filter in proxy.GetComponentsInChildren<MeshFilter>())
+        {
+            if (filter.sharedMesh == null) continue;
+            Matrix4x4 local = proxy.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+            foreach (Vector3 corner in GetBoxLines(filter.sharedMesh.bounds))
+            {
+                Vector3 point = local.MultiplyPoint3x4(corner);
+                if (!any) bounds = new Bounds(point, Vector3.zero);
+                bounds.Encapsulate(point);
+                any = true;
+            }
+        }
+        return bounds;
+    }
 
-        Transform piece = PickPiece(mouse);
+    private static List<Vector3> GetBoxLines(Bounds box)
+    {
+        var corners = new Vector3[8];
+        for (int i = 0; i < 8; i++)
+        {
+            corners[i] = box.center + Vector3.Scale(box.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+        }
+        var lines = new List<Vector3>();
+        for (int i = 0; i < 8; i++)
+        {
+            for (int bit = 1; bit < 8; bit <<= 1)
+            {
+                if ((i & bit) != 0) continue;
+                lines.Add(corners[i]);
+                lines.Add(corners[i | bit]);
+            }
+        }
+        return lines;
+    }
+
+    // The outline nearest the mouse, and on a near tie the smaller piece, so a door beats the hall around it
+    private Transform PickPiece(Vector2 mouse, Camera camera)
+    {
+        if (pickShapesStale) RefreshPickShapes();
+
+        var near = new List<(PickShape shape, float distance)>();
+        float closest = PickPixels;
+        foreach (PickShape shape in pickShapes)
+        {
+            if (!IsNearOnScreen(shape.bounds, mouse, camera)) continue;
+
+            float distance = float.MaxValue;
+            for (int i = 0; i + 1 < shape.lines.Length; i += 2)
+            {
+                if (!ToScreen(shape.lines[i], camera, out Vector2 a) || !ToScreen(shape.lines[i + 1], camera, out Vector2 b)) continue;
+                distance = Mathf.Min(distance, HandleUtility.DistancePointLine(mouse, a, b));
+            }
+            if (distance > PickPixels) continue;
+            near.Add((shape, distance));
+            closest = Mathf.Min(closest, distance);
+        }
+
+        Transform best = null;
+        float bestSize = float.MaxValue;
+        foreach ((PickShape shape, float distance) in near)
+        {
+            float size = shape.bounds.size.sqrMagnitude;
+            if (distance > closest + PickTiePixels || size >= bestSize) continue;
+            best = shape.source;
+            bestSize = size;
+        }
+        return best;
+    }
+
+    private static bool ToScreen(Vector3 world, Camera camera, out Vector2 screen)
+    {
+        screen = HandleUtility.WorldToGUIPoint(world);
+        return camera.WorldToViewportPoint(world).z > 0f;
+    }
+
+    private static bool IsNearOnScreen(Bounds bounds, Vector2 mouse, Camera camera)
+    {
+        Rect rect = default;
+        bool any = false;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = bounds.center + Vector3.Scale(bounds.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            if (!ToScreen(corner, camera, out Vector2 point)) continue;
+            if (!any) rect = new Rect(point, Vector2.zero);
+            rect.min = Vector2.Min(rect.min, point);
+            rect.max = Vector2.Max(rect.max, point);
+            any = true;
+        }
+        if (!any) return false;
+        rect.min -= Vector2.one * PickPixels;
+        rect.max += Vector2.one * PickPixels;
+        return rect.Contains(mouse);
+    }
+
+    private void PlaceLabel(Vector2 mouse, bool exactSpot, Camera camera)
+    {
+        Transform piece = PickPiece(mouse, camera);
         Vector3? spot = null;
         if (exactSpot || piece == null)
         {
@@ -292,7 +416,7 @@ public partial class MapBuilderWindow
             if (string.IsNullOrWhiteSpace(label.text) || !MapBuilder.GetLabelPosition(label, overlayLevel.transform, out Vector3 world)) continue;
             if (camera.WorldToViewportPoint(world).z <= 0f) continue;
 
-            Rect rect = GetSceneLabelRect(label.text.Trim(), world, camera, i == selectedLabel);
+            Rect rect = GetSceneLabelRect(label.text.Trim(), world, camera, i == selectedLabel, label.small ? overlayLevel.smallLabelSize : overlayLevel.labelSize);
             int textId = GUIUtility.GetControlID(LabelTextHint, FocusType.Passive);
             switch (current.GetTypeForControl(textId))
             {
@@ -346,10 +470,10 @@ public partial class MapBuilderWindow
         }
     }
 
-    private Rect GetSceneLabelRect(string text, Vector3 world, Camera camera, bool selected)
+    private Rect GetSceneLabelRect(string text, Vector3 world, Camera camera, bool selected, float labelSize)
     {
         Vector2 bottom = HandleUtility.WorldToGUIPoint(world);
-        Vector2 top = HandleUtility.WorldToGUIPoint(world + camera.transform.up * overlayLevel.labelSize);
+        Vector2 top = HandleUtility.WorldToGUIPoint(world + camera.transform.up * labelSize);
         float pixels = Mathf.Clamp(Vector2.Distance(bottom, top), MinLabelPixels, MaxLabelPixels);
 
         if (sceneLabelStyle == null)
@@ -388,7 +512,7 @@ public partial class MapBuilderWindow
                 break;
 
             case EventType.MouseMove:
-                Transform hovered = HandleUtility.nearestControl == id ? PickPiece(current.mousePosition) : null;
+                Transform hovered = HandleUtility.nearestControl == id ? PickPiece(current.mousePosition, view.camera) : null;
                 if (hovered != hoverSource)
                 {
                     hoverSource = hovered;
@@ -408,7 +532,7 @@ public partial class MapBuilderWindow
                 if (current.button == 0 && !current.alt && HandleUtility.nearestControl == id)
                 {
                     GUIUtility.hotControl = id;
-                    PlaceLabel(current.mousePosition, current.shift);
+                    PlaceLabel(current.mousePosition, current.shift, view.camera);
                     current.Use();
                 }
                 break;

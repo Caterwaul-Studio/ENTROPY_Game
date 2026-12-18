@@ -28,7 +28,37 @@ public partial class MapBuilderWindow
     private bool sectorsNeedRefresh;
     private readonly BoxBoundsHandle boxHandle = new BoxBoundsHandle();
     private readonly Dictionary<string, Color> sectorColors = new Dictionary<string, Color>();
+
+    // Play mode changes are undone when it stops, so the last look picked there is kept
+    private static (Color color, float brightness)? playModeLook;
     private GUIStyle sectorNameStyle;
+
+    private void SetLook(Color color, float brightness)
+    {
+        Undo.RecordObject(level, "Change Unpowered Look");
+        level.unpoweredColor = color;
+        level.unpoweredBrightness = brightness;
+        EditorUtility.SetDirty(level);
+        MapSectors.SetLook(color, brightness);
+        if (EditorApplication.isPlaying) playModeLook = (color, brightness);
+    }
+
+    private void KeepPlayModeLook(PlayModeStateChange change)
+    {
+        if (change != PlayModeStateChange.EnteredEditMode || playModeLook == null) return;
+
+        MapLevel found = MapBuilder.FindLevel(EditorSceneManager.GetActiveScene());
+        if (found != null)
+        {
+            Undo.RecordObject(found, "Change Unpowered Look");
+            found.unpoweredColor = playModeLook.Value.color;
+            found.unpoweredBrightness = playModeLook.Value.brightness;
+            EditorUtility.SetDirty(found);
+            EditorSceneManager.MarkSceneDirty(found.gameObject.scene);
+        }
+        playModeLook = null;
+        Repaint();
+    }
 
     private void DrawSectorsSection()
     {
@@ -40,10 +70,7 @@ public partial class MapBuilderWindow
         Color unpoweredColor = EditorGUILayout.ColorField(UnpoweredColorLabel, level.unpoweredColor, true, false, false);
         if (EditorGUI.EndChangeCheck())
         {
-            Undo.RecordObject(level, "Change Unpowered Look");
-            level.unpoweredBrightness = Mathf.Round(brightness * 20f) / 20f;
-            level.unpoweredColor = unpoweredColor;
-            EditorUtility.SetDirty(level);
+            SetLook(unpoweredColor, Mathf.Round(brightness * 20f) / 20f);
         }
 
         bool show = GUILayout.Toggle(showSectors, ShowSectorsLabel, "Button");

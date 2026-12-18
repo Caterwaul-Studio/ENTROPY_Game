@@ -41,6 +41,7 @@ public class MapLevel : MonoBehaviour
         public string text = "Label";
         public GameObject anchor;
         public Vector3 offset;
+        public bool small;
         [HideInInspector] public bool hasAnchor;
     }
 
@@ -61,9 +62,10 @@ public class MapLevel : MonoBehaviour
     public List<SceneEntry> sceneEntries = new List<SceneEntry>();
     [HideInInspector] public List<LabelEntry> labels = new List<LabelEntry>();
     public float labelSize = 1f;
+    public float smallLabelSize = 0.5f;
     public float playerMarkerSize = 1f;
     [Range(0f, 1f)] public float depthDimming = 0.9f;
     [HideInInspector] public List<SectorEntry> sectors = new List<SectorEntry>();
-    [Range(0f, 1f)] public float unpoweredBrightness = 0.4f;
-    public Color unpoweredColor = new Color(0.75f, 0.85f, 0.9f);
+    [Range(0f, 1f)] public float unpoweredBrightness = 0.55f;
+    public Color unpoweredColor = new Color(0.8f, 0.86f, 0.9f);
 }

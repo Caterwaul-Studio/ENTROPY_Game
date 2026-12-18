@@ -21,8 +21,8 @@ Shader "Entropy/HoloMap Lines"
 
         // Set by the map's sectors through each part's property block: 1 powered, 0 unpowered, and how unpowered looks
         [HideInInspector] _Power ("Power", Range(0, 1)) = 1
-        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.4
-        [HideInInspector] _UnpoweredColor ("Unpowered Color", Color) = (0.75, 0.85, 0.9, 1)
+        [HideInInspector] _UnpoweredBrightness ("Unpowered Brightness", Range(0, 1)) = 0.55
+        [HideInInspector] _UnpoweredColor ("Unpowered Color", Color) = (0.8, 0.86, 0.9, 1)
     }
 
     SubShader

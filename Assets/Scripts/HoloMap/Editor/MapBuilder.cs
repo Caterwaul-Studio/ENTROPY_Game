@@ -121,6 +121,7 @@ public static class MapBuilder
         public Vector3 position;
 
         public TMP_FontAsset font;
+        public float size;
 
         public bool active = true;
 
@@ -860,7 +861,7 @@ public static class MapBuilder
             {
                 // Length prefix keeps labels containing | or , apart
                 string font = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(GetLabelFont(label)));
-                text.Append($"|{label.text.Length}:{label.text},{label.position:F3},{font},{(label.font != null ? "picked" : "default")},{label.active},{label.sector}");
+                text.Append($"|{label.text.Length}:{label.text},{label.position:F3},{font},{(label.font != null ? "picked" : "default")},{label.active},{label.sector},{GetKeyText(label.size)}");
             }
         }
         return Hash128.Compute(text.ToString()).ToString();
@@ -1027,7 +1028,8 @@ public static class MapBuilder
 
         foreach (LabelPlacement label in result.labels)
         {
-            label.sector = FindSectorAt(level, label.position - Vector3.up * LabelGap);
+            // A label named after a sector, like A1 over its doorway, goes with that sector wherever it sits
+            label.sector = result.sectorNames.Contains(label.text) ? label.text : FindSectorAt(level, label.position - Vector3.up * LabelGap);
             if (label.sector != "" || label.anchor == null) continue;
 
             Placement over = null;
@@ -1148,7 +1150,7 @@ public static class MapBuilder
                 return;
             }
             bool picked = label.font != null;
-            GameObject created = CreateLabel(label, group, font, GetLabelMaterial(font, picked), GetLabelMaskMaterial(font, picked), scan.labelSize, scan.labelColor);
+            GameObject created = CreateLabel(label, group, font, GetLabelMaterial(font, picked), GetLabelMaskMaterial(font, picked), label.size, scan.labelColor);
             if (label.sector != "") GetList(sectorLabels, label.sector).Add(created.GetComponent<TMP_Text>());
         }
     }
@@ -1579,6 +1581,7 @@ public static class MapBuilder
                 anchor = label.anchor,
                 position = level.transform.InverseTransformPoint(world),
                 font = library.labelFont,
+                size = label.small ? level.smallLabelSize : level.labelSize,
                 active = over == null || over.active,
             });
         }

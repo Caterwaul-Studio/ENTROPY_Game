@@ -25,8 +25,8 @@ public class MapSectors : MonoBehaviour
     public Sector[] sectors = new Sector[0];
 
     [Header("Unpowered Look")]
-    [Range(0f, 1f)] public float unpoweredBrightness = 0.4f;
-    public Color unpoweredColor = new Color(0.75f, 0.85f, 0.9f);
+    [Range(0f, 1f)] public float unpoweredBrightness = 0.55f;
+    public Color unpoweredColor = new Color(0.8f, 0.86f, 0.9f);
 
     [Header("Switching (s)")]
     public float switchOnTime = 0.8f;
@@ -99,6 +99,26 @@ public class MapSectors : MonoBehaviour
     private void OnDisable()
     {
         maps.Remove(this);
+    }
+
+    private void OnValidate()
+    {
+        Redraw();
+    }
+
+    public static void SetLook(Color color, float brightness)
+    {
+        foreach (MapSectors map in maps)
+        {
+            map.unpoweredColor = color;
+            map.unpoweredBrightness = brightness;
+            map.Redraw();
+        }
+    }
+
+    private void Redraw()
+    {
+        foreach (Sector sector in sectors) sector.shown = -1f;
     }
 
     private void Update()
