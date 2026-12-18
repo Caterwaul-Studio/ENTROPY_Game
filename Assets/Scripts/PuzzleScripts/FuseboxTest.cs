@@ -1,25 +1,95 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 
-public class FuseboxTest : MonoBehaviour
+public class FuseboxTest : Event, IInteractable
 {
     [SerializeField]
     GameObject powerManagerObject;
     PowerManager powerManager;
     public int storedFuses;
-    private bool inRange = false;
+    //private bool inRange = false;
+    [SerializeField]
+    private bool canInteract = false;
+    public bool interacting = false;
+    private GameObject playerObj;
+    private ZeroGravity playerScript;
+    [SerializeField] private GameObject target;
+
+    //IInteractable related fields
+    [SerializeField]
+    private Sprite promptIcon;
+    [SerializeField]
+    private InputActionReference interactActionReference;
+    [SerializeField]
+    private Transform billboardParent;
+
+    //IInteractable related Properties
+    // is the interactable available for interaction
+    public bool IsAvailableForInteraction { get { return true; } }
+    // does hovering on this object hide the crosshair
+    public bool HideCrosshairOnLook { get { return false; } }
+    // the prompt icon for interacting, usually F key indicator sprite
+    public Sprite PromptIcon { get { return promptIcon; } }
+    // what color is the prompt, usually white
+    public Color PromptColor { get { return interacting ? Color.clear : Color.white; } }
+    // what message goes on this interactable
+    public string PromptText { get { return interacting ? "" : "Use Fusebox"; } }
+    //where does the billboard object appear on screen
+    public Transform BillboardParent { get { return billboardParent; } }
+
+    //IInteractable methods
+    public void OnLookEnter() { canInteract = true; Debug.Log("Looked at fusebox"); }
+    public void OnLookExit() { canInteract = false; Debug.Log("Looked away from fusebox"); }
+
+    private void OnInteract(InputAction.CallbackContext context)
+    {
+        if (canInteract && !interacting)
+        {
+            interacting = true;
+            playerScript.PlayerCutSceneHandler(true);
+            // Move player smoothly to the fusebox
+            StartCoroutine(LerpPosition(target.transform.position, 0.75f, true));
+        }
+        else if (interacting)
+        {
+            //Debug.Log("OnInteract no-interact reached");
+            interacting = false;
+            playerScript.PlayerCutSceneHandler(false);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (interactActionReference)
+        {
+            interactActionReference.action.performed += OnInteract;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (interactActionReference)
+        {
+            interactActionReference.action.performed -= OnInteract;
+        }
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected override void Start()
     {
+        base.Start();
+        playerScript = FindFirstObjectByType<ZeroGravity>();
+        playerObj = playerScript.gameObject;
         powerManager = powerManagerObject.GetComponent<PowerManager>();
     }
 
     // Update is called once per frame
-    void Update()
+    protected override void Update()
     {
-        if (inRange)
+        base.Update();
+        if (interacting)
         {
             if (Keyboard.current[Key.Digit1].wasPressedThisFrame)
             {
@@ -71,6 +141,7 @@ public class FuseboxTest : MonoBehaviour
             }
         }
     }
+    /*
     private void OnTriggerEnter(Collider other)
     {
         if(other.tag == "Player")
@@ -84,5 +155,5 @@ public class FuseboxTest : MonoBehaviour
         {
             inRange = false;
         }
-    }
+    }*/
 }
