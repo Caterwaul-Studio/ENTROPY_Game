@@ -16,6 +16,12 @@ public class FuseboxTest : Event, IInteractable
     private GameObject playerObj;
     private ZeroGravity playerScript;
     [SerializeField] private GameObject target;
+    [SerializeField] private Camera mainCamera;
+    [SerializeField]
+    private UnityEngine.UI.Image crosshair;
+    private RectTransform crosshairRectTransform;
+    [SerializeField]
+    private LayerMask buttonLayer;
 
     //IInteractable related fields
     [SerializeField]
@@ -49,14 +55,17 @@ public class FuseboxTest : Event, IInteractable
         {
             interacting = true;
             playerScript.PlayerCutSceneHandler(true);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             // Move player smoothly to the fusebox
             StartCoroutine(LerpPosition(target.transform.position, 0.75f, true));
         }
         else if (interacting)
         {
-            //Debug.Log("OnInteract no-interact reached");
             interacting = false;
             playerScript.PlayerCutSceneHandler(false);
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
     }
 
@@ -82,16 +91,29 @@ public class FuseboxTest : Event, IInteractable
         base.Start();
         playerScript = FindFirstObjectByType<ZeroGravity>();
         playerObj = playerScript.gameObject;
+        mainCamera = playerObj.transform.Find("MainCamera").GetComponent<Camera>();
         powerManager = powerManagerObject.GetComponent<PowerManager>();
+        crosshairRectTransform = crosshair.GetComponent<RectTransform>();
     }
 
     // Update is called once per frame
     protected override void Update()
     {
         base.Update();
-        if (interacting)
+        if (interacting && Mouse.current.leftButton.wasPressedThisFrame)
         {
-            if (Keyboard.current[Key.Digit1].wasPressedThisFrame)
+            Debug.Log("Reached Fusebox Raycast");
+            //Ray mouseRay = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
+            Ray mouseRay = mainCamera.ScreenPointToRay(new Vector3(crosshairRectTransform.position.x, crosshairRectTransform.position.y, 0));
+            Debug.DrawRay(mouseRay.origin, mouseRay.direction, Color.green);
+            RaycastHit hit;
+            if (Physics.Raycast(mouseRay, out hit, 100f, buttonLayer) && hit.transform.tag == "FuseSpace") {
+                if (Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    powerManager.PowerKeyPress(hit.transform.name);
+                }
+            }
+            /*if (Keyboard.current[Key.Digit1].wasPressedThisFrame)
             {
                 powerManager.PowerKeyPress("A1");
             }
@@ -138,7 +160,7 @@ public class FuseboxTest : Event, IInteractable
             if (Keyboard.current[Key.Equals].wasPressedThisFrame)
             {
                 powerManager.PowerKeyPress("D3");
-            }
+            }*/
         }
     }
     /*
