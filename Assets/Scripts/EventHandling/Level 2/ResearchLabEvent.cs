@@ -1,10 +1,15 @@
 using JetBrains.Annotations;
+using NUnit.Framework.Constraints;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using static BodyScareEvent;
 
-public class ResearchLabSequence : Event {
-    [Header("Checkpoint")]
+public class ResearchLabSequence : Event, ISaveable {
+    [Header("Saving")]
+    [SerializeField] private Terminal researchLabTerminal;
     [SerializeField] private GameObject researchLabCheckpoint;
+    public bool eventFinished = false;
 
     [Header("Research Lab Lights")]
     //Light group
@@ -18,7 +23,7 @@ public class ResearchLabSequence : Event {
     public float restoreFrequency = 3f;
 
     [Header("Red Lights")]
-    //hazard light group
+    //Red light group
     public GameObject redLightsGroup;
     [SerializeField] private MeshRenderer[] redLightMeshes;
     public Light[] redLights;
@@ -27,6 +32,11 @@ public class ResearchLabSequence : Event {
     private Color[] initRedLightEmissives;
     public float redRestoreDuration = 1f;
     public float redRestoreFrequency = 1f;
+
+    [Header("Hazard Lights")]
+    //Hazard light group
+    public GameObject hazardLightsGroup;
+    public HazardLight[] hazardLights;
 
     [Header("Fire Spawning")]
     //Parent fire object, groups all the fires for ease of use
@@ -73,8 +83,23 @@ public class ResearchLabSequence : Event {
         redLightMeshes = hazardMeshes;
         initRedLightEmissives = hazardInitEmissive;
 
+        //Hazard Lights
+        hazardLights = GetHazardLights(hazardLightsGroup);
+
         //Fire shutter
         originalDoorState = door.DoorState;
+
+        //Establishes that the game should use this script's save now
+        if (GlobalSaveManager.LoadFromSave) GlobalSaveManager.LoadSavable(this, false);
+
+        //If the event has been finished, sets the lab's state to complete
+        if (eventFinished == true) {
+            //Ensures the lab terminal cannot be interacted with again
+            researchLabTerminal.SoftActivation();
+
+            //Sets the light components and material emissives to active
+            enableLights(lights, lightMaterials, true);
+        }
     }
 
     //Update is called once per frame
@@ -84,16 +109,17 @@ public class ResearchLabSequence : Event {
         if (firesStarted && fireParent.GetComponent<FireScript>().CheckFireCount() == 0) {
             //The hazard lights turn off and fire shutter opens, allowing the player to progress again
             StartCoroutine(DeactivateRedLights());
+            StartCoroutine(DeactivateHazardLights());
             StartCoroutine(OpenFireShutter());
 
             /* Exposition from Alan */
 
             //Ensures this only ever runs once
             firesStarted = false;
+            eventFinished = true;
 
-            //Saves the game and activates the research lab checkpoint once the player has cleared the sequence
-            GlobalSaveManager.SaveGame(true);
-            researchLabCheckpoint.SetActive(true);
+            //Activates the checkpoint going out of the research lab
+            researchLabCheckpoint.GetComponent<Collider>().enabled = true;
         }
     }
 
@@ -118,6 +144,7 @@ public class ResearchLabSequence : Event {
         StartCoroutine(StartSparks()); /* Empty function */
         StartCoroutine(CloseFireShutter());
         StartCoroutine(ActivateRedLights());
+        StartCoroutine(ActivateHazardLights());
         yield return StartCoroutine(StartFires());
 
         //Waits for a beat so that the fires started boolean is not activated too early
@@ -131,8 +158,6 @@ public class ResearchLabSequence : Event {
 
         /* Dialogue from Alan, apologizing for and explaining the short circuit
            Tells the player that fire extinguishers are back online */
-
-        GlobalSaveManager.SaveGame(true);
 
         yield return null;
     }
@@ -166,6 +191,27 @@ public class ResearchLabSequence : Event {
 
         yield return null;
     }
+
+    #endregion
+
+    #region Hazard Lights
+
+    private IEnumerator ActivateHazardLights() {
+        Debug.Log("Hazards activated");
+
+        //Turn on hazard lights
+        StartCoroutine(SetActiveHazardLights(true, hazardLights, .5f));
+
+        yield return null;
+    }
+
+    private IEnumerator DeactivateHazardLights() {
+        //Turn off hazard lights
+        StartCoroutine(SetActiveHazardLights(false, hazardLights, .5f));
+
+        yield return null;
+    }
+
 
     #endregion
 
@@ -223,6 +269,45 @@ public class ResearchLabSequence : Event {
     //Sets the fire extinguisher object to active
     private void EnableFireExtinguisher() {
         extinguisher.SetActive(true);
+    }
+
+    #endregion
+
+    #region Saving
+
+    //Data structure for restoring the lab to a finished state
+    public class ResearchLabEventData {
+        public bool eventFinished;
+
+        public ResearchLabEventData(bool finishState) {
+            eventFinished = finishState;
+        }
+    }
+
+    //Load save file
+    public void LoadSaveFile(string fileName) {
+        //Getting saved file path and loads it
+        string path = Application.persistentDataPath;
+        string loadedData = GlobalSaveManager.LoadTextFromFile(path, fileName);
+
+        //If data exists as the reference
+        if (loadedData != null && loadedData != "") {
+            //Loads the research lab event data
+            ResearchLabEventData _researchLabEventData = JsonUtility.FromJson<ResearchLabEventData>(loadedData);
+            //Sets the event finished variable to match the save data
+            eventFinished = _researchLabEventData.eventFinished;
+        }
+    }
+
+    //Create save file
+    public void CreateSaveFile(string fileName) {
+        //Creates a new research labe evnt data structure, with the current "event finished" variable passed in
+        ResearchLabEventData _researchLabEventData = new ResearchLabEventData(eventFinished);
+
+        //Saves this data to the proper json file
+        string json = JsonUtility.ToJson(_researchLabEventData);
+        string path = Application.persistentDataPath;
+        GlobalSaveManager.SaveTextToFile(path, fileName, json);
     }
 
     #endregion
