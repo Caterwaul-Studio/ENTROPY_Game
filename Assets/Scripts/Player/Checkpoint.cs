@@ -22,7 +22,7 @@ public class Checkpoint : MonoBehaviour
     public void Initialize(ZeroGravity zeroG, bool active)
     {
         _zeroG = zeroG;
-        _col.enabled = active;
+        //_col.enabled = active;
     }
 
     void OnTriggerEnter(Collider other)
